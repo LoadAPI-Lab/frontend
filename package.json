@@ -81,13 +81,13 @@
         "@types/react": "^19.3.0",
         "@types/react-dom": "^19.3.0",
         "@vitejs/plugin-react": "^6.3.0",
-        "@vitest/browser-playwright": "^5.1.1",
-        "@vitest/coverage-v8": "^5.1.1",
+        "@vitest/browser-playwright": "^5.1.2",
+        "@vitest/coverage-v8": "^5.1.2",
         "babel-plugin-react-compiler": "^1.0.0",
         "husky": "^9.1.7",
         "jsdom": "^31.0.0",
         "lint-staged": "^17.6.0",
-        "msw": "^3.0.7",
+        "msw": "^3.0.8",
         "orval": "^8.48.0",
         "oxfmt": "^0.78.0",
         "oxlint": "^1.93.0",
@@ -96,7 +96,7 @@
         "tailwindcss": "^4.3.5",
         "typescript": "^7.0.2",
         "vite": "^8.3.8",
-        "vitest": "^5.1.1"
+        "vitest": "^5.1.2"
     },
     "devEngines": {
         "packageManager": {
