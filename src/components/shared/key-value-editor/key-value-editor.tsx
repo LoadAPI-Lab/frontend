@@ -6,6 +6,7 @@ import { PlusIcon } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/cn';
 import { type KeyValueRow, newRow } from '@/lib/request-draft';
+import { closeVariableBraces } from '@/lib/variable-braces';
 
 export interface KeyValueEditorProps {
     rows: KeyValueRow[];
@@ -18,6 +19,7 @@ export interface KeyValueEditorProps {
     valuePlaceholder?: string;
     readOnly?: boolean;
     showLabels?: boolean;
+    valueTakesVariables?: boolean;
     emptyText?: string;
     className?: string;
 }
@@ -33,6 +35,7 @@ export function KeyValueEditor({
     valuePlaceholder,
     readOnly = false,
     showLabels = false,
+    valueTakesVariables = false,
     emptyText,
     className,
 }: KeyValueEditorProps) {
@@ -74,6 +77,7 @@ export function KeyValueEditor({
                                 spellCheck={false}
                                 readOnly={readOnly}
                                 className="flex-1 font-mono"
+                                onKeyDown={valueTakesVariables ? closeVariableBraces : undefined}
                                 onValueChange={(value) => update(row.id, { value })}
                             />
                             {readOnly ? null : (
