@@ -38,6 +38,7 @@ export default defineConfig({
             '@base-ui/react/toggle',
             '@base-ui/react/toggle-group',
             '@base-ui/react/tooltip',
+            '@codemirror/autocomplete',
             '@codemirror/commands',
             '@codemirror/lang-json',
             '@codemirror/language',
