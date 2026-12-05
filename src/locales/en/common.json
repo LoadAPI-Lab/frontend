@@ -209,8 +209,8 @@
         "extract": {
             "tab": "Extract",
             "help": "Save a value from this step's JSON response and use it in later steps as {{example}}. Paths use dots and array indexes, for example data.id or items.0.id.",
-            "name": "Variable",
-            "path": "JSON path",
+            "name": "Variable name",
+            "path": "JSON path from response",
             "namePlaceholder": "taskId",
             "pathPlaceholder": "data.id",
             "add": "Add rule",

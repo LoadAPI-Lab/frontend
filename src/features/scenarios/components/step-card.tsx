@@ -115,6 +115,7 @@ export function StepCard({
                     />
                 ) : null}
             </div>
+            {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events */}
             <article
                 aria-label={t('scenarios.step.label', { number, method: step.method })}
                 className={cn(
@@ -122,13 +123,24 @@ export function StepCard({
                     expanded ? 'border-border-strong' : 'border-border',
                     invalid && 'border-danger/35',
                 )}
+                onClick={(event) => {
+                    const target = event.target;
+                    if (
+                        !expanded &&
+                        target instanceof Element &&
+                        event.currentTarget.contains(target) &&
+                        !target.closest('button')
+                    ) {
+                        onExpandedChange(true);
+                    }
+                }}
             >
                 <div className="flex items-center gap-2 px-3 py-2.5">
                     <button
                         type="button"
                         aria-expanded={expanded}
                         aria-controls={editorId}
-                        className="focus-visible:ring-accent/40 flex min-w-0 flex-1 items-center gap-2.5 rounded-sm text-left outline-none focus-visible:ring-2"
+                        className="focus-visible:ring-accent/40 flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-sm text-left outline-none focus-visible:ring-2"
                         onClick={() => onExpandedChange(!expanded)}
                     >
                         <MethodBadge
@@ -197,7 +209,7 @@ export function StepCard({
                     </Menu.Root>
                 </div>
                 {expanded ? null : (
-                    <div className="flex flex-col gap-2 px-3 pb-3 empty:hidden">
+                    <div className="flex cursor-pointer flex-col gap-2 px-3 pb-3 empty:hidden">
                         {bodyPreview ? (
                             <PlaceholderText
                                 text={bodyPreview}

@@ -254,6 +254,7 @@ export function StepEditor({
                         removeLabel={(index) => t('scenarios.extract.remove', { index })}
                         keyPlaceholder={t('scenarios.extract.namePlaceholder')}
                         valuePlaceholder={t('scenarios.extract.pathPlaceholder')}
+                        showLabels
                     />
                 </Tabs.Panel>
                 {send ? (
