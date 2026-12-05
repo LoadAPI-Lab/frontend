@@ -1,21 +1,18 @@
 {
     "app": {
         "name": "LoadAPI",
-        "loading": "Loading…",
         "errorTitle": "Something went wrong",
         "errorBody": "Try again. If it keeps happening, share the request ID with the team.",
         "retry": "Try again",
         "notFoundTitle": "Page not found",
         "backHome": "Back to stress tests",
-        "comingSoon": "Coming soon",
         "notFoundBody": "The page you opened doesn't exist or was moved."
     },
     "nav": {
         "main": "Main",
         "stressTests": "Stress tests",
         "scenarios": "Scenarios",
-        "history": "History",
-        "account": "Account"
+        "history": "History"
     },
     "auth": {
         "title": "Sign in to LoadAPI",

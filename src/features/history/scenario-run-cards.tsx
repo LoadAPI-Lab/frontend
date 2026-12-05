@@ -285,7 +285,12 @@ export function ScenarioRunsCard({ name, runs, currentId }: ScenarioRunsCardProp
                                     ? `${result.summary.okCount}/${result.summary.totalSteps}`
                                     : '—'}
                             </span>
-                            <span className="text-fg-muted text-right">
+                            <span
+                                className={cn(
+                                    'text-right',
+                                    current ? 'text-fg-secondary' : 'text-fg-muted',
+                                )}
+                            >
                                 {result
                                     ? t('history.ms', {
                                           value: formatNumber(
