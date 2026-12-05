@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 
 import babel from '@rolldown/plugin-babel';
@@ -7,6 +8,10 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 const apiTarget = process.env.API_PROXY_TARGET ?? 'http://localhost:3001';
+
+const contentSecurityPolicy = /Content-Security-Policy "([^"]+)"/.exec(
+    readFileSync(new URL('docker/nginx/security-headers.conf', import.meta.url), 'utf8'),
+)?.[1];
 
 export default defineConfig({
     plugins: [
@@ -60,5 +65,14 @@ export default defineConfig({
             },
         },
     },
-    preview: { port: 4173, strictPort: true },
+    build: {
+        assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
+    },
+    preview: {
+        port: 4173,
+        strictPort: true,
+        headers: contentSecurityPolicy
+            ? { 'Content-Security-Policy': contentSecurityPolicy }
+            : undefined,
+    },
 });

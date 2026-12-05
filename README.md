@@ -3,24 +3,22 @@
 Web app for LoadAPI: design, test and load-test web APIs. React SPA (no SSR), talks to the
 [backend](https://github.com/LoadAPI-Lab/backend) `core` service on the same origin (core's `/v1/*` paths are proxied unchanged).
 
-Status: in development. v1 scope: OAuth login, collections, **Single** stress tests with live metrics, scenarios, history.
-Desktop only (≥ 1280px). English only, with every string translatable.
+Status: **v0.1.0**, live at https://loadapi.app. Scope: OAuth login (Google, GitHub), collections from
+OpenAPI docs, single requests, **Single** stress tests with live metrics, scenarios, history.
+Batch and Round-robin tests are behind feature flags. Desktop only (≥ 1280px). English only, with every
+string translatable.
 
 ## Stack
 
 React 19 · Vite 8 · TypeScript · TanStack Router + Query · Base UI · Tailwind CSS 4 · i18next ·
 Zod · orval · Vitest · Testing Library · MSW · Playwright · Storybook · oxlint + oxfmt · pnpm
 
-## First-time setup (only once, by whoever creates the lockfile)
+## Setup
 
 ```bash
-corepack enable            # or: npm i -g pnpm@11
-sh scripts/install-deps.sh # resolves latest versions, writes pnpm-lock.yaml
-pnpm format && pnpm lint && pnpm typecheck && pnpm test
-git add -A && git commit -m "chore: scaffold frontend"
+corepack enable   # or: npm i -g pnpm@11
+pnpm install
 ```
-
-After that everyone runs `pnpm install`.
 
 ## Develop
 
@@ -41,7 +39,7 @@ To run against a local backend: start it from the backend repo (`infra/README.md
 | `pnpm lint` · `pnpm format` · `pnpm typecheck` | oxlint · oxfmt · tsc                                  |
 | `pnpm test` · `pnpm test:w` · `pnpm test:c`    | unit + component tests (once / watch / coverage)      |
 | `pnpm test:storybook`                          | stories as browser tests with a11y checks             |
-| `pnpm test:e2e`                                | Playwright against a mocked build                     |
+| `pnpm test:e2e`                                | Playwright on a mocked build, with axe and CSP checks |
 | `pnpm api:generate`                            | regenerate the API client from `openapi/openapi.json` |
 
 ## Docker
@@ -94,6 +92,29 @@ Leave `API_UPSTREAM` empty: the proxy routes `/v1/*` to core unchanged (no prefi
 scoped to `/v1/auth` and `/v1/oauth`). Add the site's origin to core's `CORS_ALLOWED_ORIGINS`, and set
 `FRONTEND_URL` to it so sign-in comes back to `/oauth/callback`. Runtime variables: `API_UPSTREAM`,
 `API_MOCKING`, `FEATURE_BATCH`, `FEATURE_ROUND_ROBIN`.
+
+## Security headers
+
+nginx sends the headers in [`docker/nginx/security-headers.conf`](./docker/nginx/security-headers.conf),
+including a strict Content-Security-Policy (`script-src 'self'`, no inline scripts, no `eval`).
+`pnpm preview` sends the same policy, so the E2E suite runs under it and `e2e/csp.spec.ts` fails on any
+violation. Keep new code within it: no inline scripts, no `data:` fonts, no third-party origins.
+
+## Demo script
+
+About 5 minutes, on https://loadapi.app or `pnpm dev:mock` (mocks come with two collections and a scenario).
+
+1. **Sign in** with Google or GitHub.
+2. **Import** an OpenAPI doc: the upload icon in the sidebar, paste or pick a file, check the preview counts.
+3. **Send one request:** pick an endpoint, check the base URL, press **Send** and look at the response body
+   and headers.
+4. **Stress test:** pick a preset (or set RPS, duration and ramp-up), press **Start test** and watch latency,
+   throughput and status codes stream live. Stop it early or let it finish.
+5. **Scratch request:** **New request** (the "+"), paste any public URL and send it outside collections.
+6. **Scenario:** open **Scenarios**, click routes in the sidebar to add steps (the mocks ship _Task
+   lifecycle_), run it, then open a step card to see its response and extracted variables.
+7. **History:** filter and search runs, open a single run and a scenario run, **Re-run** one, and jump back
+   to its charts with **Open charts**.
 
 ## Project layout and conventions
 
