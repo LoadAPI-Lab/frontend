@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { PlusIcon } from '@/components/ui/icons';
+import { useSpecHeaderNames } from '@/features/collections';
 import { cn } from '@/lib/cn';
+import { headerSuggestions } from '@/lib/http-headers';
 import { parseStepSeed, STEP_SEED_MIME, type StepSeed } from '@/lib/step-seed';
 
 import { MAX_STEPS, type StepIssue } from '../scenario-checks';
@@ -42,7 +44,15 @@ export function StepsPanel({
 }: StepsPanelProps) {
     const { t } = useTranslation();
     const [dropping, setDropping] = useState(false);
+    const specHeaders = useSpecHeaderNames();
     const full = steps.length >= MAX_STEPS;
+    const headersBesides = (id: string) =>
+        headerSuggestions([
+            ...steps
+                .filter((other) => other.id !== id)
+                .flatMap((other) => other.headers.map((row) => row.key)),
+            ...specHeaders,
+        ]);
     const accepts = (types: readonly string[]) => !full && types.includes(STEP_SEED_MIME);
 
     return (
@@ -97,6 +107,7 @@ export function StepsPanel({
                             send={sends[step.id]}
                             sendBlock={sendBlocks[index] ?? null}
                             takenNames={takenNames}
+                            headerSuggestions={headersBesides(step.id)}
                             onSend={() => onSend(index)}
                             expanded={openIds.has(step.id)}
                             onExpandedChange={(open) => onOpenChange(step.id, open)}

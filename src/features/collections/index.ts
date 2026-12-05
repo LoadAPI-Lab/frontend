@@ -8,3 +8,4 @@ export {
     type Endpoint,
     isUsableServer,
 } from './api';
+export { useSpecHeaderNames } from './spec-header-names';

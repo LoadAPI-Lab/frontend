@@ -17,6 +17,7 @@ export interface RequestCardProps {
     draft: RequestDraft;
     onDraftChange: (draft: RequestDraft) => void;
     pathParams: string[];
+    headerSuggestions?: readonly string[];
     onFillExample?: () => void;
     readOnly?: boolean;
     className?: string;
@@ -35,6 +36,7 @@ export function RequestCard({
     draft,
     onDraftChange,
     pathParams,
+    headerSuggestions,
     onFillExample,
     readOnly = false,
     className,
@@ -142,6 +144,7 @@ export function RequestCard({
                         addLabel={t('requestCard.headers.add')}
                         removeLabel={(index) => t('requestCard.headers.remove', { index })}
                         keyPlaceholder={t('requestCard.headers.namePlaceholder')}
+                        keySuggestions={headerSuggestions}
                         valuePlaceholder={t('requestCard.headers.valuePlaceholder')}
                         readOnly={readOnly}
                         emptyText={t('requestCard.headers.empty')}

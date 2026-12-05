@@ -33,6 +33,7 @@ export interface StepEditorProps {
     step: StepDraft;
     number: number;
     variables: readonly string[];
+    headerSuggestions: readonly string[];
     send: StepSend | undefined;
     sendBlock: SendBlock | null;
     onChange: (step: StepDraft) => void;
@@ -59,6 +60,7 @@ export function StepEditor({
     step,
     number,
     variables,
+    headerSuggestions,
     send,
     sendBlock,
     onChange,
@@ -220,6 +222,7 @@ export function StepEditor({
                         addLabel={t('requestCard.headers.add')}
                         removeLabel={(index) => t('requestCard.headers.remove', { index })}
                         keyPlaceholder={t('requestCard.headers.namePlaceholder')}
+                        keySuggestions={headerSuggestions}
                         valuePlaceholder={t('scenarios.step.headerValuePlaceholder', {
                             example: '{{token}}',
                         })}

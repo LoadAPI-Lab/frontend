@@ -26,6 +26,7 @@ export default defineConfig({
     optimizeDeps: {
         include: [
             '@base-ui/react/alert-dialog',
+            '@base-ui/react/autocomplete',
             '@base-ui/react/dialog',
             '@base-ui/react/field',
             '@base-ui/react/input',

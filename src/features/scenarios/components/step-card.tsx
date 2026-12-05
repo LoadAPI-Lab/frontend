@@ -27,6 +27,7 @@ export interface StepCardProps {
     send: StepSend | undefined;
     sendBlock: SendBlock | null;
     takenNames: ReadonlySet<string>;
+    headerSuggestions: readonly string[];
     expanded: boolean;
     onExpandedChange: (expanded: boolean) => void;
     onChange: (step: StepDraft) => void;
@@ -83,6 +84,7 @@ export function StepCard({
     send,
     sendBlock,
     takenNames,
+    headerSuggestions,
     expanded,
     onExpandedChange,
     onChange,
@@ -246,6 +248,7 @@ export function StepCard({
                                 step={step}
                                 number={number}
                                 variables={[...known]}
+                                headerSuggestions={headerSuggestions}
                                 send={send}
                                 sendBlock={sendBlock}
                                 onChange={onChange}
