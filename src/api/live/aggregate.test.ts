@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { groupStatusCodes, runningTotals } from './aggregate';
+import { groupStatusCodes, noSuccesses, runningTotals } from './aggregate';
 import type { Snapshot } from './schemas';
 
 const snapshot = (overrides: Partial<Snapshot['targets'][number]>): Snapshot => ({
@@ -52,9 +52,40 @@ describe('runningTotals', () => {
         expect(totals.errors).toBe(2);
         expect(totals.errorRate).toBeCloseTo(0.01);
         expect(totals.statuses['2xx']).toBe(198);
+        expect(totals.codes).toEqual({ '200': 198, '500': 2 });
+    });
+
+    it('sums late requests and network errors by kind', () => {
+        const totals = runningTotals([
+            snapshot({ successCount: 9, errorCount: 1, lateCount: 3, errors: { timeout: 1 } }),
+            snapshot({
+                successCount: 8,
+                errorCount: 2,
+                lateCount: 1,
+                errors: { timeout: 1, connection_refused: 1 },
+            }),
+        ]);
+        expect(totals.late).toBe(4);
+        expect(totals.networkErrors).toEqual({
+            timeout: 2,
+            connection_refused: 1,
+            connection_reset: 0,
+            dns: 0,
+            blocked: 0,
+            other: 0,
+        });
+        expect(totals.statuses.network).toBe(3);
     });
 
     it('returns a zero error rate when nothing ran', () => {
         expect(runningTotals([]).errorRate).toBe(0);
+    });
+});
+
+describe('noSuccesses', () => {
+    it('is true only when responses arrived and none succeeded', () => {
+        expect(noSuccesses({ requests: 40, errors: 40 })).toBe(true);
+        expect(noSuccesses({ requests: 40, errors: 39 })).toBe(false);
+        expect(noSuccesses({ requests: 0, errors: 0 })).toBe(false);
     });
 });

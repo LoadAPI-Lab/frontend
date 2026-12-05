@@ -1,0 +1,6 @@
+name: LoadAPI frontend CodeQL config
+
+paths-ignore:
+    - public/mockServiceWorker.js
+    - src/api/generated
+    - src/routeTree.gen.ts

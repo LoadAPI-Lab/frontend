@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 
 import babel from '@rolldown/plugin-babel';
@@ -6,15 +7,15 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
-// Core runs on :3001 locally. In every environment the browser calls /api on its own origin;
-// here the dev server forwards it, in production the reverse proxy does.
 const apiTarget = process.env.API_PROXY_TARGET ?? 'http://localhost:3001';
+
+const contentSecurityPolicy = /Content-Security-Policy "([^"]+)"/.exec(
+    readFileSync(new URL('docker/nginx/security-headers.conf', import.meta.url), 'utf8'),
+)?.[1];
 
 export default defineConfig({
     plugins: [
-        // must come before react(): generates the route tree and splits route code
         tanstackRouter({ target: 'react', autoCodeSplitting: true }),
-        // React Compiler via Babel (plugin-react v6 has no Babel of its own)
         babel({ presets: [reactCompilerPreset()] }),
         react(),
         tailwindcss(),
@@ -22,16 +23,56 @@ export default defineConfig({
     resolve: {
         alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },
+    optimizeDeps: {
+        include: [
+            '@base-ui/react/alert-dialog',
+            '@base-ui/react/dialog',
+            '@base-ui/react/field',
+            '@base-ui/react/input',
+            '@base-ui/react/menu',
+            '@base-ui/react/number-field',
+            '@base-ui/react/select',
+            '@base-ui/react/tabs',
+            '@base-ui/react/toast',
+            '@base-ui/react/toggle',
+            '@base-ui/react/toggle-group',
+            '@base-ui/react/tooltip',
+            '@codemirror/commands',
+            '@codemirror/lang-json',
+            '@codemirror/language',
+            '@codemirror/state',
+            '@codemirror/view',
+            '@lezer/common',
+            '@lezer/highlight',
+            'class-variance-authority',
+            'clsx',
+            'tailwind-merge',
+            'lucide-react',
+            'i18next',
+            'react-i18next',
+            'zod',
+            '@tanstack/react-router',
+            '@tanstack/react-query',
+        ],
+    },
     server: {
         port: 5173,
         strictPort: true,
         proxy: {
-            '/api': {
+            '/v1': {
                 target: apiTarget,
                 changeOrigin: true,
-                rewrite: (path) => path.replace(/^\/api/, ''),
             },
         },
     },
-    preview: { port: 4173, strictPort: true },
+    build: {
+        assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
+    },
+    preview: {
+        port: 4173,
+        strictPort: true,
+        headers: contentSecurityPolicy
+            ? { 'Content-Security-Policy': contentSecurityPolicy }
+            : undefined,
+    },
 });

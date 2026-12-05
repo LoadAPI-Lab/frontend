@@ -1,16 +1,26 @@
+import { z } from 'zod';
+
 import { config } from '@/config';
 
-export class ApiError extends Error {
+export class ApiError<Body = unknown> extends Error {
     constructor(
         readonly status: number,
         message: string,
         readonly requestId: string | null,
-        readonly body: unknown,
+        readonly body: Body,
+        readonly code: string | null = null,
     ) {
         super(message);
         this.name = 'ApiError';
     }
 }
+
+const coreErrorSchema = z.object({
+    error: z.object({ code: z.string(), message: z.string() }),
+    meta: z
+        .object({ request: z.object({ requestId: z.string() }).partial().optional() })
+        .optional(),
+});
 
 async function parseBody(response: Response): Promise<unknown> {
     if (response.status === 204) {
@@ -20,55 +30,70 @@ async function parseBody(response: Response): Promise<unknown> {
     return type.includes('application/json') ? response.json() : response.text();
 }
 
-function messageFrom(body: unknown, fallback: string): string {
-    if (body && typeof body === 'object' && 'message' in body) {
-        const { message } = body;
-        if (typeof message === 'string') {
-            return message;
-        }
-        if (Array.isArray(message)) {
-            return message.join(', ');
-        }
-    }
-    return fallback || 'Request failed';
-}
+const NO_REFRESH_PREFIXES = ['/v1/auth/', '/v1/oauth/'];
 
-/**
- * The single place that talks HTTP to core. Paths are relative to core, e.g. `/v1/auth/me`;
- * the browser always calls the same origin (`/api/...`), which the dev server or reverse proxy forwards.
- */
-export async function apiFetch<T = unknown>(path: string, init: RequestInit = {}): Promise<T> {
+function buildRequest(path: string, init: RequestInit): [URL, RequestInit] {
     const headers = new Headers(init.headers);
     headers.set('accept', 'application/json');
-    // lets core tell our XHR calls from cross-site form posts (CSRF check, agree with backend)
     headers.set('x-requested-with', 'XMLHttpRequest');
     if (init.body && !(init.body instanceof FormData) && !headers.has('content-type')) {
         headers.set('content-type', 'application/json');
     }
-
-    // absolute URL on the current origin (also what Node's fetch needs in tests)
     const url = new URL(`${config.apiBase}${path}`, window.location.origin);
-    const response = await fetch(url, {
-        ...init,
-        headers,
-        credentials: 'same-origin',
-    });
+    return [url, { ...init, headers, credentials: 'same-origin' }];
+}
+
+let refreshing: Promise<boolean> | null = null;
+
+export function refreshSession(): Promise<boolean> {
+    refreshing ??= fetch(...buildRequest('/v1/auth/refresh', { method: 'POST' }))
+        .then(
+            (response) => response.ok,
+            () => false,
+        )
+        .finally(() => {
+            refreshing = null;
+        });
+    return refreshing;
+}
+
+export async function apiFetch<T = unknown>(path: string, init: RequestInit = {}): Promise<T> {
+    let response = await fetch(...buildRequest(path, init));
+
+    if (
+        response.status === 401 &&
+        !NO_REFRESH_PREFIXES.some((prefix) => path.startsWith(prefix)) &&
+        (await refreshSession())
+    ) {
+        response = await fetch(...buildRequest(path, init));
+    }
 
     const body = await parseBody(response);
     if (!response.ok) {
+        const core = coreErrorSchema.safeParse(body);
+        const coreError = core.success ? core.data : null;
         throw new ApiError(
             response.status,
-            messageFrom(body, response.statusText),
-            response.headers.get('x-request-id'),
+            coreError?.error.message ?? (response.statusText || 'Request failed'),
+            coreError?.meta?.request?.requestId ?? response.headers.get('x-request-id'),
             body,
+            coreError?.error.code ?? null,
         );
     }
-    // the fetch boundary: callers validate with Zod or generated types
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion
     return body as T;
 }
 
-/** orval mutator (see orval.config.ts). */
+export function errorCode(error: unknown): string | undefined {
+    return error instanceof ApiError ? (error.code ?? undefined) : undefined;
+}
+
+export function isUnauthorized(error: unknown): error is ApiError {
+    return error instanceof ApiError && error.status === 401;
+}
+
+export type ErrorType<Body> = ApiError<Body>;
+
 export function orvalFetch<T>(url: string, init?: RequestInit): Promise<T> {
     return apiFetch<T>(url, init);
 }

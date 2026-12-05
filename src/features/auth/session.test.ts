@@ -1,41 +1,26 @@
+import { QueryClient } from '@tanstack/react-query';
 import { http, HttpResponse } from 'msw';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { server } from '@/mocks/server';
 
-afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.resetModules();
-});
-
-async function loadSessionQuery() {
-    const { sessionQuery } = await import('./session');
-    const queryFn = sessionQuery.queryFn;
-    if (typeof queryFn !== 'function') {
-        throw new TypeError('sessionQuery has no queryFn');
-    }
-    return queryFn;
-}
-
-const context = { signal: new AbortController().signal } as Parameters<
-    Awaited<ReturnType<typeof loadSessionQuery>>
->[0];
+import { sessionQuery } from './session';
 
 describe('sessionQuery', () => {
     it('asks core for the signed-in user', async () => {
         server.use(
-            http.get('*/api/v1/auth/me', () =>
-                HttpResponse.json({ id: 'u1', name: 'Ada Lovelace', email: 'ada@example.com' }),
+            http.get('*/v1/users/me', () =>
+                HttpResponse.json({
+                    id: '3f6c1b2a-8d4e-4f5a-9b7c-1e2d3c4b5a69',
+                    name: 'Ada Lovelace',
+                    email: 'ada@example.com',
+                    createdAt: '2026-11-01T10:00:00.000Z',
+                }),
             ),
         );
-        const queryFn = await loadSessionQuery();
-        await expect(queryFn(context)).resolves.toMatchObject({ id: 'u1' });
-    });
-
-    it('returns the local dev user when the dev-only bypass is on', async () => {
-        vi.stubEnv('VITE_AUTH_BYPASS', 'true');
-        vi.resetModules();
-        const queryFn = await loadSessionQuery();
-        await expect(queryFn(context)).resolves.toMatchObject({ id: 'dev-user' });
+        await expect(new QueryClient().fetchQuery(sessionQuery)).resolves.toMatchObject({
+            id: '3f6c1b2a-8d4e-4f5a-9b7c-1e2d3c4b5a69',
+            name: 'Ada Lovelace',
+        });
     });
 });

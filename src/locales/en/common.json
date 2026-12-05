@@ -1,35 +1,98 @@
 {
     "app": {
-        "name": "routelab",
-        "loading": "Loading…",
+        "name": "LoadAPI",
         "errorTitle": "Something went wrong",
         "errorBody": "Try again. If it keeps happening, share the request ID with the team.",
         "retry": "Try again",
         "notFoundTitle": "Page not found",
         "backHome": "Back to stress tests",
-        "comingSoon": "Coming soon"
+        "notFoundBody": "The page you opened doesn't exist or was moved."
     },
     "nav": {
         "main": "Main",
         "stressTests": "Stress tests",
         "scenarios": "Scenarios",
-        "history": "History",
-        "account": "Account"
+        "history": "History"
     },
     "auth": {
-        "title": "Sign in to routelab",
+        "title": "Sign in to LoadAPI",
         "subtitle": "Design, test and load-test your APIs.",
-        "continueWithGoogle": "Continue with Google",
-        "continueWithGithub": "Continue with GitHub"
+        "continueWith": "Continue with {{provider}}",
+        "loadingProviders": "Loading sign-in options",
+        "providersFailed": "Couldn't load sign-in options",
+        "noProviders": "No sign-in options are set up yet.",
+        "errors": {
+            "providerUnavailable": "That sign-in option isn't available. Pick another one.",
+            "stateMismatch": "The sign-in took too long or was started in another tab. Try again.",
+            "denied": "Sign-in was cancelled at the provider.",
+            "profileInvalid": "The provider didn't share your name and email. Allow access, then try again.",
+            "emailNotVerified": "Your account has no verified email. Verify it with the provider, then try again.",
+            "sessionInvalid": "Your session has expired. Sign in again.",
+            "failed": "Sign-in failed. Try again."
+        }
     },
     "desktopOnly": {
         "title": "Desktop only",
-        "body": "routelab needs a screen at least 1280px wide. Widen the window or switch to a desktop."
+        "body": "LoadAPI needs a screen at least 1280px wide. Widen the window or switch to a desktop."
     },
     "collections": {
         "title": "Collections",
         "empty": "No collections yet",
-        "import": "Import OpenAPI / Swagger"
+        "importShort": "Import OpenAPI doc",
+        "newRequest": "New request",
+        "search": {
+            "label": "Search endpoints",
+            "placeholder": "Search endpoints",
+            "clear": "Clear search",
+            "matchCount_one": ", {{count}} match",
+            "matchCount_other": ", {{count}} matches",
+            "noMatch": "No endpoints match",
+            "noMatchBody": "Try another path, method or summary."
+        },
+        "scratchRow": {
+            "title": "Scratch request",
+            "empty": "No URL yet"
+        },
+        "emptyBody": "Import an OpenAPI doc to see its endpoints here.",
+        "loading": "Loading collections",
+        "endpointsFailed": "Couldn't load the endpoints",
+        "endpointCount_one": ", {{count}} endpoint",
+        "endpointCount_other": ", {{count}} endpoints",
+        "deprecated": "Deprecated",
+        "deprecatedShort": "dep.",
+        "running": ", test running",
+        "openSpec": "Open {{name}}",
+        "actions": {
+            "label": "Actions for {{name}}",
+            "rename": "Rename…",
+            "reimport": "Re-import…",
+            "delete": "Delete…",
+            "deleteBlocked": "Can't delete while a test runs"
+        },
+        "delete": {
+            "title": "Delete {{name}}?",
+            "body_one": "Its {{count}} endpoint leaves the sidebar. Past runs stay in History.",
+            "body_other": "Its {{count}} endpoints leave the sidebar. Past runs stay in History.",
+            "cancel": "Cancel",
+            "confirm": "Delete",
+            "deleting": "Deleting…"
+        },
+        "deleted": "{{name}} deleted",
+        "rename": {
+            "title": "Rename {{name}}",
+            "label": "Name",
+            "tooLong": "Keep the name under {{max}} characters.",
+            "cancel": "Cancel",
+            "submit": "Rename",
+            "saving": "Renaming…"
+        },
+        "renamed": "Renamed to {{name}}",
+        "reimported": {
+            "title": "{{name}} re-imported",
+            "changes": "{{added}} added, {{changed}} changed, {{removed}} removed",
+            "noChanges": "No endpoint changes"
+        },
+        "addStepHint": "Click a route, or drag it into the builder, to add it as a step."
     },
     "stressTests": {
         "title": "Stress tests",
@@ -38,12 +101,770 @@
             "batch": "Batch",
             "roundRobin": "Round-robin"
         },
-        "pickRoute": "Pick a route from the collections to start a test."
+        "modeHints": {
+            "single": "One endpoint at full target RPS",
+            "batch": "Several endpoints at once",
+            "roundRobin": "Endpoints take turns"
+        },
+        "noEndpoint": {
+            "label": "No endpoint selected",
+            "import": {
+                "title": "Import an OpenAPI doc to start",
+                "body": "Its endpoints show up in the sidebar. Pick one to set up a load test."
+            },
+            "pick": {
+                "title": "Pick an endpoint from the sidebar",
+                "body": "You'll edit the request here, set the load above, then start the test and watch live results."
+            },
+            "orNew": "Or test any URL with a new request."
+        },
+        "scratch": {
+            "label": "Scratch request",
+            "method": "Method",
+            "url": "URL",
+            "urlPlaceholder": "https://api.example.com/path?page=1",
+            "clear": "Clear",
+            "note": "Not saved to a collection. Kept until this tab closes."
+        },
+        "notFound": {
+            "title": "This endpoint isn't in your collections",
+            "body": "It may have been deleted, or the link is from another account. Pick an endpoint from the sidebar."
+        },
+        "resultsLater": "Live results appear here once the test starts.",
+        "finishedNoData": "Per-second data for this run is no longer available. Core keeps it for an hour after a run.",
+        "failedNoData": "The run failed before it sent any per-second data."
     },
     "scenarios": {
-        "title": "Scenarios"
+        "title": "Scenarios",
+        "loading": "Loading scenarios",
+        "tabsLabel": "Scenarios",
+        "newScenario": "New scenario",
+        "untitled": "Untitled scenario",
+        "sideLabel": "Run results and variables",
+        "saved": "Saved {{name}}",
+        "deleted": "Deleted {{name}}",
+        "tabTone": {
+            "passed": "last run passed",
+            "failed": "last run failed",
+            "unsaved": "unsaved changes"
+        },
+        "notFound": {
+            "title": "Scenario not found",
+            "body": "It may have been deleted.",
+            "action": "Open scenarios"
+        },
+        "header": {
+            "label": "Scenario",
+            "name": "Scenario name",
+            "steps_one": "{{count}} step",
+            "steps_other": "{{count}} steps",
+            "variables_one": "{{count}} variable",
+            "variables_other": "{{count}} variables",
+            "unsaved": "Unsaved changes",
+            "notSaved": "Not saved yet",
+            "edited": "Edited {{time}}",
+            "more": "More scenario actions",
+            "discard": "Discard changes",
+            "delete": "Delete scenario",
+            "save": "Save",
+            "saving": "Saving…",
+            "run": "Run scenario",
+            "starting": "Starting…",
+            "stop": "Stop",
+            "stopping": "Stopping…"
+        },
+        "blocked": {
+            "noSteps": "Add a step to run the scenario.",
+            "problems_one": "Fix {{count}} problem in the steps to run or save.",
+            "problems_other": "Fix {{count}} problems in the steps to run or save.",
+            "noName": "Name the scenario to save it."
+        },
+        "steps": {
+            "title": "Steps",
+            "limit": "{{count}} / {{max}}",
+            "emptyTitle": "No steps yet",
+            "dropHint": "Drop a route from Collections here, or",
+            "addBlank": "Add a blank step",
+            "full": "A scenario can have up to {{max}} steps.",
+            "added": "Step {{number}} added: {{method}} {{url}}"
+        },
+        "step": {
+            "label": "Step {{number}}, {{method}}",
+            "actions": "Step {{number}} actions",
+            "moveUp": "Move up",
+            "moveDown": "Move down",
+            "duplicate": "Duplicate",
+            "remove": "Remove step",
+            "method": "Step {{number}} method",
+            "url": "Step {{number}} URL",
+            "urlPlaceholder": "https://api.example.com/tasks/{{example}}",
+            "noUrl": "No URL yet",
+            "parts": "Step {{number}} request",
+            "insertVariable": "Insert a variable",
+            "headerValuePlaceholder": "Value or {{example}}"
+        },
+        "extract": {
+            "tab": "Extract",
+            "help": "Save a value from this step's JSON response and use it in later steps as {{example}}. Paths use dots and array indexes, for example data.id or items.0.id.",
+            "name": "Variable name",
+            "path": "JSON path from response",
+            "namePlaceholder": "taskId",
+            "pathPlaceholder": "data.id",
+            "add": "Add rule",
+            "remove": "Remove rule {{index}}",
+            "label": "Extract",
+            "into": "into",
+            "listLabel": "Step {{number}} extracts",
+            "pickFromResponse": "Pick a value from the last response",
+            "sendToPick": "Send the step to see its response and pick values from it instead of typing paths.",
+            "more": "+{{count}}"
+        },
+        "issues": {
+            "noUrl": "Enter a full URL starting with http:// or https://.",
+            "pathParam": "Replace {{param}} in the URL with a value or a variable.",
+            "undefinedVariable": "Uses {{name}}, but no earlier step extracts it.",
+            "extractedLater": "Uses {{name}} before step {{step}} extracts it. Move this step below it.",
+            "unknownGenerator": "{{token}} isn't a known placeholder. Use one of {{known}}.",
+            "invalidBody": "The body isn't valid JSON.",
+            "extractNoName": "An extract rule needs a variable name.",
+            "extractName": "\"{{name}}\" can't be a variable name. Use letters, digits and _ only.",
+            "extractPath": "Give {{name}} a JSON path to read from the response."
+        },
+        "run": {
+            "lastRun": "Last run",
+            "never": "Not run yet. Run scenario sends each step once, in order, and fills variables from earlier responses.",
+            "running": "Running the steps…",
+            "stopping": "Stopping…",
+            "stopped": "Stopped before every step ran.",
+            "failed": "The run failed.",
+            "stale": "You changed the scenario after this run.",
+            "startFailed": "Couldn't start the scenario"
+        },
+        "result": {
+            "passed": "steps passed",
+            "totalTime": "total time",
+            "msUnit": "ms",
+            "failedCount": "failed",
+            "skippedCount": "skipped",
+            "ms": "{{value}} ms",
+            "skipped": "SKIP",
+            "failed": "FAIL"
+        },
+        "variables": {
+            "title": "Variables",
+            "empty": "No variables yet. Add an extract rule to a step to save a value from its response.",
+            "name": "Name",
+            "path": "Path",
+            "step": "Step",
+            "notExtracted": "used before any step extracts it",
+            "unused": "Not used by later steps: {{names}}"
+        },
+        "delete": {
+            "title": "Delete {{name}}?",
+            "body_one": "Its {{count}} step is removed. Past runs stay in History.",
+            "body_other": "Its {{count}} steps are removed. Past runs stay in History.",
+            "cancel": "Cancel",
+            "confirm": "Delete",
+            "deleting": "Deleting…"
+        },
+        "send": {
+            "button": "Send",
+            "sending": "Sending…",
+            "needsValues_one": "Uses {{names}}, which no earlier step has extracted yet.",
+            "needsValues_other": "Uses {{names}}, which no earlier step has extracted yet.",
+            "sendEarlier_one": "Needs {{names}} from an earlier response. Send step {{step}} first.",
+            "sendEarlier_other": "Needs {{names}} from earlier responses. Send from step {{step}} first."
+        },
+        "response": {
+            "tab": "Response",
+            "label": "Step {{number}} response",
+            "pickHint": "Click a value to extract it into a variable. Only text, numbers and true/false can be extracted.",
+            "notJson": "Values can only be picked from a JSON response.",
+            "moreItems_one": "{{count}} more item isn't shown",
+            "moreItems_other": "{{count}} more items aren't shown"
+        }
     },
     "history": {
-        "title": "History"
+        "title": "History",
+        "runs": "Runs",
+        "listLabel": "Test runs",
+        "filterLabel": "Run type",
+        "search": {
+            "label": "Search runs",
+            "placeholder": "Search by endpoint",
+            "clear": "Clear search"
+        },
+        "statusFilter": {
+            "label": "Status",
+            "all": "All statuses"
+        },
+        "groupByEndpoint": "Group by endpoint",
+        "endpointGroup": {
+            "meta_one": "{{count}} run · latest {{time}}",
+            "meta_other": "{{count}} runs · latest {{time}}"
+        },
+        "filters": {
+            "all": "All"
+        },
+        "types": {
+            "single": "Single",
+            "scenario": "Scenario",
+            "batch": "Batch",
+            "round_robin": "Round-robin"
+        },
+        "typeShort": {
+            "single": "GET",
+            "scenario": "SC",
+            "batch": "BT",
+            "round_robin": "RR"
+        },
+        "groups": {
+            "today": "Today",
+            "yesterday": "Yesterday",
+            "thisWeek": "This week",
+            "earlier": "Earlier"
+        },
+        "recent": {
+            "title": "Recent runs",
+            "viewAll": "View all",
+            "loading": "Loading recent runs",
+            "empty": "No runs yet. Your finished tests will show up here.",
+            "p95": "p95 {{value}}ms"
+        },
+        "row": {
+            "single": "{{rps}} RPS · {{duration}}s · {{time}}",
+            "scenario_one": "{{count}} step · {{time}}",
+            "scenario_other": "{{count}} steps · {{time}}",
+            "p95": "{{value}}ms",
+            "p95Label": "p95",
+            "stepsLabel": "steps"
+        },
+        "totalCount_one": "{{count}} total",
+        "totalCount_other": "{{count}} total",
+        "showing_one": "Showing {{count}}",
+        "showing_other": "Showing {{count}}",
+        "loading": "Loading runs",
+        "loadMore": "Load more",
+        "loadingMore": "Loading…",
+        "empty": {
+            "title": "No test runs yet",
+            "body": "Runs you start show up here with their results.",
+            "action": "Start a test"
+        },
+        "noMatch": {
+            "title": "No runs match",
+            "body": "Try another search or status.",
+            "bodyMore": "Try another search or status, or load more runs.",
+            "action": "Clear filters"
+        },
+        "pick": {
+            "title": "Pick a run",
+            "body": "Choose a run on the left to see its results."
+        },
+        "notFound": {
+            "title": "This run isn't available",
+            "body": "It may have been deleted, or the link is from another account."
+        },
+        "runId": "run {{id}}",
+        "export": "Export JSON",
+        "rerun": "Re-run test",
+        "rerunning": "Starting…",
+        "rerunFailed": "Couldn't re-run the test",
+        "live": {
+            "title": "This run is in progress",
+            "pendingTitle": "Waiting for a worker to start this run",
+            "body": "Results appear here when it finishes. Per-second charts are on the Stress tests page.",
+            "view": "View live",
+            "stop": "Stop test",
+            "stopping": "Stopping…"
+        },
+        "ms": "{{value}}ms",
+        "pp": "{{value}}pp",
+        "seconds": "{{value}}s",
+        "stats": {
+            "avgRps": "Avg RPS",
+            "errors": "Errors"
+        },
+        "percentiles": {
+            "title": "Percentiles",
+            "vsPrevious": "this run (top) vs the previous run of this route",
+            "noPrevious": "no earlier run of this route to compare"
+        },
+        "config": {
+            "title": "Configuration",
+            "targetRps": "Target RPS",
+            "duration": "Duration",
+            "rampUp": "Ramp-up",
+            "requestsSent": "Requests sent",
+            "baseUrl": "Base URL",
+            "auth": "Auth",
+            "body": "Request body",
+            "noAuth": "None",
+            "bearer": "Bearer token",
+            "authHeader": "Authorization header"
+        },
+        "routeRuns": {
+            "title": "Runs of this route",
+            "subtitle_one": "{{route}} · last {{count}}",
+            "subtitle_other": "{{route}} · last {{count}}",
+            "date": "Date",
+            "rps": "RPS",
+            "p95": "p95",
+            "errors": "Errors",
+            "this": "this run",
+            "trend": "p95 trend",
+            "note": "History keeps the final summary of each run. Per-second charts are on the Stress tests page while a run is live and for an hour after it ends.",
+            "openCharts": "Open charts"
+        },
+        "scenario": {
+            "untitled": "Scenario run",
+            "steps_one": "{{count}} step",
+            "steps_other": "{{count}} steps",
+            "openInBuilder": "Open in builder",
+            "rerun": "Re-run scenario",
+            "running": "The scenario is running. Step results appear when it finishes.",
+            "noResult": "This run has no step results.",
+            "stats": {
+                "passed": "Steps passed",
+                "failed": "Failed",
+                "skipped": "Skipped",
+                "totalTime": "Total time",
+                "variables": "Variables",
+                "prev": "prev {{value}}",
+                "step": "step {{number}}",
+                "noFailures": "none",
+                "noSkipped": "all steps sent",
+                "noVariables": "none extracted"
+            },
+            "timeline": {
+                "title": "Step timeline",
+                "subtitle": "each step waits for the previous one · {{total}} total",
+                "label": "Step results",
+                "skipped": "SKIPPED",
+                "noResponse": "—"
+            },
+            "failedStep": {
+                "title": "Failed step",
+                "skippedTitle": "Skipped step",
+                "received": "Received",
+                "duration": "Duration",
+                "reason": "Reason",
+                "noResponse": "No response",
+                "requestBody": "Request body",
+                "requestBodyNote": "As stored, with placeholders unresolved. Response bodies aren't kept in History."
+            },
+            "variables": {
+                "title": "Variables",
+                "name": "Name",
+                "path": "Path",
+                "from": "From",
+                "usedIn": "Used in",
+                "unused": "—",
+                "empty": "No variables are extracted in this scenario."
+            },
+            "runs": {
+                "title": "Runs of this scenario",
+                "subtitle_one": "{{name}} · last {{count}}",
+                "subtitle_other": "{{name}} · last {{count}}",
+                "this": "this run",
+                "stepsLabel": "Step outcomes: {{outcomes}}",
+                "note": "Matched by steps (method and URL) among loaded runs."
+            },
+            "outcome": {
+                "OK": "passed",
+                "FAILED": "failed",
+                "SKIPPED": "skipped"
+            }
+        }
+    },
+    "account": {
+        "menuLabel": ", account menu for {{name}}",
+        "signOut": "Sign out"
+    },
+    "sidebar": {
+        "collapse": "Collapse sidebar",
+        "expand": "Expand sidebar"
+    },
+    "errors": {
+        "loadTitle": "Couldn't load this",
+        "retry": "Try again",
+        "requestId": "Request ID: {{id}}",
+        "actionFailed": "That didn't work"
+    },
+    "toast": {
+        "dismiss": "Dismiss notification"
+    },
+    "bodyEditor": {
+        "label": "Request body",
+        "empty": "No body. Type JSON or insert a placeholder.",
+        "insertPlaceholder": "Insert placeholder",
+        "issues": {
+            "syntax": "Line {{line}}: this isn't valid JSON.",
+            "unquotedText": "Line {{line}}: {{token}} is replaced with text. Put it inside quotes.",
+            "unknownGenerator": "Line {{line}}: {{token}} isn't a placeholder. Use one of {{known}}."
+        }
+    },
+    "testConfig": {
+        "targetRps": "Target RPS",
+        "duration": "Duration",
+        "rampUp": "Ramp-up",
+        "preset": "Preset",
+        "presets": {
+            "smoke": "Smoke",
+            "load": "Load",
+            "spike": "Spike",
+            "custom": "Custom"
+        },
+        "presetSummary": "{{targetRps}} RPS · {{durationSeconds}} s · {{rampUpSeconds}} s",
+        "estimate_one": "≈ {{formatted}} request",
+        "estimate_other": "≈ {{formatted}} requests",
+        "secondsUnit": "s",
+        "inSeconds": " (seconds)",
+        "start": "Start test",
+        "starting": "Starting…",
+        "stop": "Stop test",
+        "stopping": "Stopping…",
+        "startFailed": "Couldn't start the test",
+        "capacityExceeded": "Another test is running, try again shortly.",
+        "issues": {
+            "required": "Enter a value.",
+            "wholeNumber": "Use a whole number.",
+            "range": "Use {{min}} to {{max}}.",
+            "rampLongerThanDuration": "Can't be longer than the duration ({{max}}s)."
+        },
+        "blocked": {
+            "noTarget": "Pick an endpoint from the sidebar first.",
+            "pathParam": "Fill in {{param}} in the URL to start.",
+            "maskedSecret": "Re-enter {{name}} to start. Past runs hide secret values.",
+            "invalidBody": "Fix the request body to start.",
+            "invalidConfig": "Fix the test settings to start.",
+            "noServer": "Set a base URL for this collection to start.",
+            "noUrl": "Enter a full URL that starts with http:// or https://."
+        }
+    },
+    "sendRequest": {
+        "send": "Send",
+        "cancel": "Cancel",
+        "title": "Response",
+        "idle": {
+            "title": "No response yet",
+            "body": "Send the request once to check it before a load test. You'll see its status, headers and body here. Nothing is saved."
+        },
+        "waiting": "Waiting for the response…",
+        "status": "Status",
+        "time": "Time",
+        "size": "Size",
+        "units": {
+            "ms": "{{value}} ms",
+            "s": "{{value}} s",
+            "b": "{{value}} B",
+            "kb": "{{value}} KB",
+            "mb": "{{value}} MB"
+        },
+        "tabs": {
+            "body": "Body",
+            "headers": "Headers"
+        },
+        "headers": {
+            "name": "Name",
+            "value": "Value"
+        },
+        "bodyLabel": "Response body",
+        "emptyBody": "The response has no body.",
+        "binary": "Binary response ({{size}}). Its body isn't shown.",
+        "truncated": "The body is longer than 1 MB. Only the first 1 MB is shown.",
+        "networkError": {
+            "title": "No response: {{reason}}",
+            "body": "Check the URL and that the server is reachable from LoadAPI."
+        },
+        "problems": {
+            "targetNotAllowed": "This host is in a private or internal network, so LoadAPI won't send requests to it.",
+            "rateLimited": "Too many requests. You can send up to 30 a minute, try again shortly.",
+            "failed": "Couldn't send the request: {{message}}"
+        },
+        "bodyNotAllowed": "{{method}} requests can't have a body. Clear the body to send.",
+        "panels": {
+            "label": "Results",
+            "response": "Response",
+            "metrics": "Live metrics"
+        }
+    },
+    "secretInput": {
+        "show": "Show",
+        "hide": "Hide"
+    },
+    "requestCard": {
+        "label": "Request",
+        "rawJson": "raw · JSON",
+        "tabs": {
+            "body": "Body",
+            "headers": "Headers",
+            "auth": "Auth",
+            "params": "Params"
+        },
+        "headers": {
+            "name": "Header name",
+            "value": "Header value",
+            "add": "Add header",
+            "remove": "Remove header {{index}}",
+            "namePlaceholder": "Name",
+            "valuePlaceholder": "Value",
+            "empty": "No headers"
+        },
+        "params": {
+            "path": "Path parameters",
+            "query": "Query parameters",
+            "name": "Query parameter name",
+            "value": "Query parameter value",
+            "add": "Add query parameter",
+            "remove": "Remove query parameter {{index}}",
+            "namePlaceholder": "Name",
+            "valuePlaceholder": "Value",
+            "empty": "No query parameters"
+        },
+        "fillExample": "Fill with example",
+        "readOnly": "Read-only while the test runs"
+    },
+    "requestAuth": {
+        "type": "Auth type",
+        "kinds": {
+            "none": "None",
+            "bearer": "Bearer token",
+            "basic": "Basic",
+            "apiKey": "API key"
+        },
+        "token": "Token",
+        "username": "Username",
+        "password": "Password",
+        "keyName": "Key name",
+        "keyValue": "Key value",
+        "addTo": "Send the key in",
+        "locations": {
+            "header": "Header",
+            "query": "Query"
+        },
+        "noneHint": "No auth is added to the request."
+    },
+    "importSpec": {
+        "title": "Import an OpenAPI doc",
+        "description": "Paste an OpenAPI 3.0 or 3.1 document as YAML or JSON, or load it from a file. Its endpoints appear in the sidebar.",
+        "name": "Name (optional)",
+        "namePlaceholder": "Uses the doc's title",
+        "content": "OpenAPI document",
+        "contentPlaceholder": "openapi: 3.0.3\ninfo:\n  title: My API\n  version: 1.0.0\npaths: …",
+        "file": {
+            "choose": "Choose file",
+            "input": "OpenAPI file",
+            "hint": "Drop a .json, .yaml or .yml file here, or paste the document.",
+            "drop": "Drop the file to load it",
+            "errors": {
+                "wrongType": "{{name}} isn't a .json, .yaml or .yml file.",
+                "tooLarge": "{{name}} is over 5 MB, the import limit.",
+                "unreadable": "Couldn't read {{name}}. Try again or paste the document."
+            }
+        },
+        "preview": {
+            "summary": "OpenAPI {{version}} · {{endpoints}} · {{tags}}",
+            "endpoints_one": "{{count}} endpoint",
+            "endpoints_other": "{{count}} endpoints",
+            "tags_one": "{{count}} tag",
+            "tags_other": "{{count}} tags"
+        },
+        "cancel": "Cancel",
+        "submit": "Import",
+        "importing": "Importing…",
+        "reimport": {
+            "title": "Re-import {{name}}",
+            "description": "Paste or load the new version of this doc. Its endpoints are replaced; past runs stay in History.",
+            "namePlaceholder": "Keeps {{name}}",
+            "submit": "Re-import",
+            "importing": "Re-importing…"
+        },
+        "errors": {
+            "syntax": "This isn't valid YAML or JSON.",
+            "syntaxAt": "Line {{line}}, column {{column}}: {{detail}}",
+            "invalid": "This isn't a valid OpenAPI document:",
+            "unsupportedVersion": "Only OpenAPI 3.0 and 3.1 are supported. Convert Swagger 2.0 docs first.",
+            "notObject": "The document must be an object with openapi, info and paths.",
+            "missingPaths": "The document needs a paths object.",
+            "tooLarge": "This doc is over 5 MB, the import limit."
+        }
+    },
+    "endpointHeader": {
+        "label": "Endpoint",
+        "server": "Base URL",
+        "deprecated": "Deprecated",
+        "relativeServer": "This doc's server is a relative path ({{path}}). Enter the full URL to test against."
+    },
+    "liveMetrics": {
+        "stats": {
+            "label": "Live metrics",
+            "rps": "RPS",
+            "rpsTarget": "RPS · target {{target}}",
+            "p50": "p50 · median",
+            "p95": "p95",
+            "errors": "errors · {{errors}} of {{requests}}",
+            "errorsEmpty": "errors",
+            "runLabel": "Results for the whole run",
+            "avgRps": "avg RPS",
+            "avgRpsTarget": "avg RPS · target {{target}}",
+            "p50Run": "p50 · whole run",
+            "p95Run": "p95 · whole run"
+        },
+        "units": {
+            "ms": "ms",
+            "msValue": "{{value}} ms",
+            "rpsValue": "{{value}} RPS",
+            "percentValue": "{{value}}%"
+        },
+        "latency": {
+            "lines": {
+                "p50": "p50",
+                "p95": "p95",
+                "p99": "p99",
+                "service95": "service p95",
+                "service99": "service p99"
+            },
+            "summary": "Latency chart. Latest second: p50 {{p50}} ms, p95 {{p95}} ms, p99 {{p99}} ms.",
+            "serviceTime": "Service time"
+        },
+        "statusCodes": {
+            "title": "Status codes",
+            "groups": {
+                "2xx": "2xx",
+                "3xx": "3xx",
+                "4xx": "4xx",
+                "5xx": "5xx",
+                "network": "Network"
+            },
+            "network": {
+                "timeout": "Timeout",
+                "connection_refused": "Connection refused",
+                "connection_reset": "Connection reset",
+                "dns": "DNS",
+                "blocked": "Blocked target",
+                "other": "Other"
+            },
+            "empty": "No responses yet.",
+            "columns": {
+                "response": "Response",
+                "count": "Count",
+                "share": "Share of all responses"
+            }
+        },
+        "charts": {
+            "legend": "{{chart}} legend",
+            "tabs": {
+                "latency": "Latency",
+                "throughput": "Throughput",
+                "errors": "Errors"
+            },
+            "subtitles": {
+                "latency": "milliseconds, per second, live",
+                "throughput": "requests per second, live",
+                "errors": "% of responses that failed, per second · legend: % of all responses"
+            },
+            "browse": "{{chart}} by second",
+            "at": "{{second}}s",
+            "point": "{{second}}s: {{values}}",
+            "value": "{{label}} {{value}}",
+            "resetZoom": "Reset zoom",
+            "zoomSubtitle": "{{subtitle}} · drag to zoom",
+            "zoomedSubtitle": "{{subtitle}} · {{from}}s to {{to}}s",
+            "compact": {
+                "latency": "p95 {{value}} ms",
+                "throughput": "{{value}} of {{target}} RPS",
+                "errors": "{{value}}% failed"
+            },
+            "enlarge": "Enlarge the {{chart}} chart",
+            "close": "Close",
+            "fullscreen": "Full screen",
+            "exitFullscreen": "Exit full screen"
+        },
+        "throughput": {
+            "actual": "Actual",
+            "target": "Target",
+            "summary": "Throughput chart. Latest second: {{actual}} RPS against a target of {{target}}."
+        },
+        "errorsChart": {
+            "summary": "Errors chart. Latest second: {{clientErrors}} 4xx, {{serverErrors}} 5xx, {{network}} network errors, as a share of responses."
+        },
+        "late": {
+            "message_one": "{{late}} request ({{share}}%) went out later than scheduled, so latency is understated. Try a lower target RPS.",
+            "message_other": "{{late}} requests ({{share}}%) went out later than scheduled, so latency is understated. Try a lower target RPS.",
+            "badge_one": "{{late}} late",
+            "badge_other": "{{late}} late"
+        },
+        "noSuccesses": "No successful responses yet",
+        "target": {
+            "copy": "Copy target URL",
+            "copied": "Target URL copied",
+            "copyFailed": "Couldn't copy the URL"
+        }
+    },
+    "runStatus": {
+        "PENDING": "Pending",
+        "RUNNING": "Running",
+        "COMPLETED": "Completed",
+        "FAILED": "Failed",
+        "STOPPED": "Stopped",
+        "clock": "{{elapsed}} / {{duration}}",
+        "progress": "Test progress"
+    },
+    "runOutcome": {
+        "completed": "Test completed",
+        "stopped": "Test stopped",
+        "failed": "Test failed",
+        "noReason": "The worker didn't give a reason."
+    },
+    "failingWarning": {
+        "label": "Requests failing",
+        "title": "Requests are failing.",
+        "status": {
+            "all": "All requests return {{status}}.",
+            "most": "Almost all requests return {{status}}."
+        },
+        "network": {
+            "all": "All requests fail with a network error: {{error}}.",
+            "most": "Almost all requests fail with a network error: {{error}}."
+        },
+        "hint": "Check the base URL, path and auth.",
+        "stop": "Stop test",
+        "stopping": "Stopping…",
+        "dismiss": "Dismiss"
+    },
+    "httpStatus": {
+        "withReason": "{{code}} {{reason}}",
+        "reasons": {
+            "200": "OK",
+            "201": "Created",
+            "202": "Accepted",
+            "204": "No Content",
+            "301": "Moved Permanently",
+            "302": "Found",
+            "304": "Not Modified",
+            "400": "Bad Request",
+            "401": "Unauthorized",
+            "403": "Forbidden",
+            "404": "Not Found",
+            "405": "Method Not Allowed",
+            "408": "Request Timeout",
+            "409": "Conflict",
+            "410": "Gone",
+            "413": "Content Too Large",
+            "415": "Unsupported Media Type",
+            "422": "Unprocessable Content",
+            "429": "Too Many Requests",
+            "500": "Internal Server Error",
+            "501": "Not Implemented",
+            "502": "Bad Gateway",
+            "503": "Service Unavailable",
+            "504": "Gateway Timeout"
+        }
+    },
+    "activeRun": {
+        "message": "A test you started is still running. Only one test can run at a time.",
+        "view": "View it",
+        "stop": "Stop it"
     }
 }

@@ -1,4 +1,9 @@
-import type { RouteSnapshot, Snapshot } from './schemas';
+import {
+    type NetworkError,
+    networkErrorSchema,
+    type RouteSnapshot,
+    type Snapshot,
+} from './schemas';
 
 export interface StatusBreakdown {
     '2xx': number;
@@ -27,7 +32,6 @@ const emptyBreakdown = (): StatusBreakdown => ({
     network: 0,
 });
 
-/** Groups a route's status-code map by class and folds network errors into one bucket. */
 export function groupStatusCodes(
     route: Pick<RouteSnapshot, 'statusCodes' | 'errors'>,
 ): StatusBreakdown {
@@ -48,28 +52,66 @@ export interface RunningTotals {
     requests: number;
     errors: number;
     errorRate: number;
+    late: number;
     statuses: StatusBreakdown;
+    codes: Record<string, number>;
+    networkErrors: Record<NetworkError, number>;
 }
 
-/**
- * Sums per-second snapshots into running totals. Percentiles are NOT summable:
- * show the latest second's values live and the final result's values after the run.
- */
+export const NETWORK_ERRORS = networkErrorSchema.options;
+
+const emptyNetworkErrors = (): Record<NetworkError, number> => ({
+    timeout: 0,
+    connection_refused: 0,
+    connection_reset: 0,
+    dns: 0,
+    blocked: 0,
+    other: 0,
+});
+
+export type RouteCounts = Pick<
+    RouteSnapshot,
+    'successCount' | 'errorCount' | 'lateCount' | 'statusCodes' | 'errors'
+>;
+
 export function runningTotals(snapshots: readonly Snapshot[]): RunningTotals {
+    return routeTotals(snapshots.flatMap((snapshot) => snapshot.targets));
+}
+
+export function routeTotals(routes: readonly RouteCounts[]): RunningTotals {
     const statuses = emptyBreakdown();
+    const networkErrors = emptyNetworkErrors();
+    const codes: Record<string, number> = {};
     let requests = 0;
     let errors = 0;
+    let late = 0;
 
-    for (const snapshot of snapshots) {
-        for (const route of snapshot.targets) {
-            requests += route.successCount + route.errorCount;
-            errors += route.errorCount;
-            const grouped = groupStatusCodes(route);
-            for (const key of STATUS_KEYS) {
-                statuses[key] += grouped[key];
-            }
+    for (const route of routes) {
+        requests += route.successCount + route.errorCount;
+        errors += route.errorCount;
+        late += route.lateCount;
+        for (const [code, count] of Object.entries(route.statusCodes ?? {})) {
+            codes[code] = (codes[code] ?? 0) + count;
+        }
+        for (const kind of NETWORK_ERRORS) {
+            networkErrors[kind] += route.errors?.[kind] ?? 0;
+        }
+        const grouped = groupStatusCodes(route);
+        for (const key of STATUS_KEYS) {
+            statuses[key] += grouped[key];
         }
     }
 
-    return { requests, errors, errorRate: requests === 0 ? 0 : errors / requests, statuses };
+    return {
+        requests,
+        errors,
+        errorRate: requests === 0 ? 0 : errors / requests,
+        late,
+        statuses,
+        codes,
+        networkErrors,
+    };
 }
+
+export const noSuccesses = (totals: Pick<RunningTotals, 'requests' | 'errors'>) =>
+    totals.requests > 0 && totals.errors >= totals.requests;

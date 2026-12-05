@@ -1,8 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-// Design tokens from src/app/styles/theme.css (Figma "LoadAPI (Copy)", frame 5:293).
-// Keep these lists in sync with theme.css when a token is added or renamed.
-
 const colorGroups = [
     {
         title: 'Surfaces',
@@ -22,7 +19,9 @@ const colorGroups = [
         tokens: [
             ['border', 'cards'],
             ['border-strong', 'inputs, buttons, tabs'],
-            ['border-subtle', 'dividers'],
+            ['border-subtle', 'top bar border'],
+            ['divider', 'sidebar borders'],
+            ['border-dashed', 'dashed import button'],
         ],
     },
     {
@@ -64,7 +63,9 @@ const textSizes = [
     ['2xs', '9.5px'],
     ['xs', '10px'],
     ['sm', '10.5px'],
+    ['label', '11px'],
     ['base', '11.5px'],
+    ['control', '12px'],
     ['md', '12.5px'],
     ['lg', '14px'],
     ['xl', '17px'],
@@ -75,6 +76,7 @@ const radii = [
     ['xs', '3px'],
     ['sm', '5px'],
     ['md', '6px'],
+    ['item', '7px'],
     ['lg', '8px'],
     ['editor', '9px'],
     ['card', '12px'],

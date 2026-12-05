@@ -1,33 +1,16 @@
 import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
-import { z } from 'zod';
+import type { z } from 'zod';
 
-import { apiFetch } from '@/api/fetcher';
-import { config } from '@/config';
+import { getUsersMeQueryKey, usersMe } from '@/api/generated/endpoints/users/users';
+import { UsersMeResponse } from '@/api/generated/zod/users/users.zod';
 
-// TODO(api): replace with the generated `getMe` query once core publishes the auth contract.
-export const sessionSchema = z.object({
-    id: z.string(),
-    name: z.string(),
-    email: z.email(),
-    avatarUrl: z.url().nullish(),
-});
+export const sessionSchema = UsersMeResponse;
 
 export type Session = z.infer<typeof sessionSchema>;
 
-/** Local stand-in user for `pnpm dev:noauth`; never sent to the backend. */
-export const devUser: Session = {
-    id: 'dev-user',
-    name: 'Dev User',
-    email: 'dev.user@example.com',
-    avatarUrl: null,
-};
-
 export const sessionQuery = queryOptions({
-    queryKey: ['session'],
-    queryFn: async ({ signal }) =>
-        config.authBypass
-            ? devUser
-            : sessionSchema.parse(await apiFetch('/v1/auth/me', { signal })),
+    queryKey: getUsersMeQueryKey(),
+    queryFn: async ({ signal }) => sessionSchema.parse(await usersMe({ signal })),
     staleTime: 5 * 60_000,
     retry: false,
 });

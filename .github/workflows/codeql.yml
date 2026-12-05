@@ -6,7 +6,6 @@ on:
         paths-ignore: ['**.md']
     pull_request:
         branches: [main, dev]
-        paths-ignore: ['**.md']
     schedule:
         - cron: '15 13 * * 5'
 
@@ -32,6 +31,7 @@ jobs:
                   languages: javascript-typescript
                   build-mode: none
                   queries: security-and-quality
+                  config-file: ./.github/codeql/codeql-config.yml
 
             - name: Perform CodeQL analysis
               uses: github/codeql-action/analyze@v3
