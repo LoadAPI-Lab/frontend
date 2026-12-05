@@ -25,6 +25,7 @@ import {
 import { codeTheme } from '@/components/shared/code-editor/theme';
 import { isInsideString, TEXT_GENERATORS, type BodyIssue } from '@/lib/json-body';
 import { findPlaceholders, GENERATORS, type Generator, generatorToken } from '@/lib/placeholders';
+import { braceEdit } from '@/lib/variable-braces';
 
 const pill = Decoration.mark({
     class: 'bg-accent text-accent-fg! [&_*]:text-accent-fg! rounded-[4px] px-1.25 font-semibold',
@@ -118,6 +119,23 @@ const issueField = StateField.define<DecorationSet>({
     provide: (field) => EditorView.decorations.from(field),
 });
 
+const variableBraces = EditorView.inputHandler.of((view, from, to, text) => {
+    if (text !== '{' && text !== '}') {
+        return false;
+    }
+    const edit = braceEdit(view.state.doc.toString(), from, to, text);
+    if (!edit) {
+        return false;
+    }
+    view.dispatch({
+        changes: edit.insert ? { from: edit.from, to: edit.to, insert: edit.insert } : [],
+        selection: { anchor: edit.caret },
+        scrollIntoView: true,
+        userEvent: 'input.type',
+    });
+    return true;
+});
+
 export interface EditorOptions {
     label: string;
     emptyText: string;
@@ -140,6 +158,7 @@ export function editorExtensions({
         pillPlugin,
         placeholderLines,
         issueField,
+        variableBraces,
         placeholder(emptyText),
         EditorView.contentAttributes.of({
             tabindex: '0',

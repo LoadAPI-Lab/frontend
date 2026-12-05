@@ -9,6 +9,7 @@ import { Select } from '@/components/ui/select';
 import { Tabs } from '@/components/ui/tabs';
 import { cn } from '@/lib/cn';
 import { HTTP_METHODS, isHttpMethod, methodColorClass } from '@/lib/http-method';
+import { closeVariableBraces } from '@/lib/variable-braces';
 
 import { sendsBody, type StepDraft } from '../scenario-draft';
 import type { SendBlock, StepSend } from '../use-step-sends';
@@ -122,6 +123,7 @@ export function StepEditor({
                     spellCheck={false}
                     autoComplete="off"
                     className="min-w-0 flex-1 font-mono"
+                    onKeyDown={closeVariableBraces}
                     onValueChange={(url) => change({ url })}
                 />
                 <Button
@@ -221,6 +223,7 @@ export function StepEditor({
                         valuePlaceholder={t('scenarios.step.headerValuePlaceholder', {
                             example: '{{token}}',
                         })}
+                        valueTakesVariables
                     />
                 </Tabs.Panel>
                 <Tabs.Panel
