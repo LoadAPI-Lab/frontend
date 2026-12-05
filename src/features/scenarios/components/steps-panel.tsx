@@ -20,8 +20,8 @@ export interface StepsPanelProps {
     sendBlocks: (SendBlock | null)[];
     takenNames: ReadonlySet<string>;
     onSend: (index: number) => void;
-    expandedId: string | null;
-    onExpandedChange: (id: string | null) => void;
+    openIds: ReadonlySet<string>;
+    onOpenChange: (id: string, open: boolean) => void;
     onStepsChange: (steps: StepDraft[]) => void;
     onAdd: (seed?: StepSeed) => void;
 }
@@ -35,8 +35,8 @@ export function StepsPanel({
     sendBlocks,
     takenNames,
     onSend,
-    expandedId,
-    onExpandedChange,
+    openIds,
+    onOpenChange,
     onStepsChange,
     onAdd,
 }: StepsPanelProps) {
@@ -98,8 +98,8 @@ export function StepsPanel({
                             sendBlock={sendBlocks[index] ?? null}
                             takenNames={takenNames}
                             onSend={() => onSend(index)}
-                            expanded={expandedId === step.id}
-                            onExpandedChange={(open) => onExpandedChange(open ? step.id : null)}
+                            expanded={openIds.has(step.id)}
+                            onExpandedChange={(open) => onOpenChange(step.id, open)}
                             onChange={(next) =>
                                 onStepsChange(
                                     steps.map((other) => (other.id === step.id ? next : other)),

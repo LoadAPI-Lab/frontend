@@ -95,13 +95,18 @@ export const toConfig = (draft: ScenarioDraft): ScenarioConfig => ({
 
 export const configFingerprint = (config: ScenarioConfig) => JSON.stringify(config);
 
+const rowCounts = (draft: ScenarioDraft) =>
+    draft.steps.map((step) => `${step.headers.length}/${step.extract.length}`).join(',');
+
 export function sameScenario(
     draft: ScenarioDraft,
     saved: Pick<ScenarioResponseDto, 'id' | 'name' | 'config'>,
 ): boolean {
+    const savedDraft = draftFromScenario(saved);
     return (
         draft.name.trim() === saved.name &&
-        configFingerprint(toConfig(draft)) === configFingerprint(toConfig(draftFromScenario(saved)))
+        rowCounts(draft) === rowCounts(savedDraft) &&
+        configFingerprint(toConfig(draft)) === configFingerprint(toConfig(savedDraft))
     );
 }
 

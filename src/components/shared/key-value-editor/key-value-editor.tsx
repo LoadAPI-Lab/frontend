@@ -17,6 +17,7 @@ export interface KeyValueEditorProps {
     keyPlaceholder?: string;
     valuePlaceholder?: string;
     readOnly?: boolean;
+    showLabels?: boolean;
     emptyText?: string;
     className?: string;
 }
@@ -31,6 +32,7 @@ export function KeyValueEditor({
     keyPlaceholder,
     valuePlaceholder,
     readOnly = false,
+    showLabels = false,
     emptyText,
     className,
 }: KeyValueEditorProps) {
@@ -39,6 +41,16 @@ export function KeyValueEditor({
 
     return (
         <div className={cn('flex flex-col gap-2', className)}>
+            {showLabels && rows.length > 0 ? (
+                <div
+                    aria-hidden
+                    className="text-fg-muted text-label flex items-center gap-1.5"
+                >
+                    <span className="w-2/5">{keyLabel}</span>
+                    <span className="flex-1">{valueLabel}</span>
+                    {readOnly ? null : <span className="w-8 shrink-0" />}
+                </div>
+            ) : null}
             {rows.length > 0 ? (
                 <ul className="flex flex-col gap-1.5">
                     {rows.map((row, index) => (
