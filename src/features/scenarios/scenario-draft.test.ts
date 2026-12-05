@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { newRow } from '@/lib/request-draft';
 import { taskLifecycleScenario } from '@/mocks/scenarios';
 
 import {
@@ -56,6 +57,22 @@ describe('scenario drafts', () => {
         expect(sameScenario({ ...draft, steps: draft.steps.slice(1) }, taskLifecycleScenario)).toBe(
             false,
         );
+    });
+
+    it('keeps a draft with a new empty header or extract row', () => {
+        const draft = draftFromScenario(taskLifecycleScenario);
+        const [first, ...rest] = draft.steps;
+        if (!first) {
+            throw new Error('No first step');
+        }
+        const withRule = { ...first, extract: [...first.extract, newRow()] };
+        const withHeader = { ...first, headers: [...first.headers, newRow()] };
+        expect(sameScenario({ ...draft, steps: [withRule, ...rest] }, taskLifecycleScenario)).toBe(
+            false,
+        );
+        expect(
+            sameScenario({ ...draft, steps: [withHeader, ...rest] }, taskLifecycleScenario),
+        ).toBe(false);
     });
 
     it('moves and duplicates steps', () => {
