@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { ResponseSample } from '@/api/live';
+import { cn } from '@/lib/cn';
+import { formatNumber } from '@/lib/format';
 import { prettyBody } from '@/lib/pretty-body';
 
 export const PREVIEW_CHARS = 600;
@@ -26,8 +29,10 @@ function Note({ children }: { children: string }) {
 }
 
 function SampleBody({ sample }: { sample: ResponseSample }) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [expanded, setExpanded] = useState(false);
+    const bodyId = useId();
+    const format = (value: number) => formatNumber(value, 0, i18n.language);
 
     if (sample.binary) {
         return <Note>{t('liveMetrics.statusCodes.sample.binary')}</Note>;
@@ -38,34 +43,62 @@ function SampleBody({ sample }: { sample: ResponseSample }) {
 
     const text = prettyBody(sample.body);
     const long = text.length > PREVIEW_CHARS;
-    const shown = long && !expanded ? `${text.slice(0, PREVIEW_CHARS)}…` : text;
+    const collapsed = long && !expanded;
+    const truncated = sample.truncated ? (
+        <span className="text-fg-muted">{t('liveMetrics.statusCodes.sample.truncated')}</span>
+    ) : null;
 
     return (
-        <div className="flex flex-col gap-1.5">
-            <pre
-                // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-                tabIndex={0}
-                aria-label={t('liveMetrics.statusCodes.sample.body')}
-                className="bg-surface-code border-track text-syntax-string max-h-64 overflow-auto rounded-md border px-3 py-2 font-mono text-sm break-all whitespace-pre-wrap outline-none focus-visible:ring-1"
-            >
-                {shown}
-            </pre>
-            <div className="flex items-center gap-3">
-                {long ? (
-                    <button
-                        type="button"
-                        className="text-accent focus-visible:ring-accent/40 rounded-xs text-sm font-medium outline-none hover:underline focus-visible:ring-2"
-                        onClick={() => setExpanded(!expanded)}
-                    >
-                        {expanded
-                            ? t('liveMetrics.statusCodes.sample.showLess')
-                            : t('liveMetrics.statusCodes.sample.showMore')}
-                    </button>
-                ) : null}
-                {sample.truncated ? (
-                    <Note>{t('liveMetrics.statusCodes.sample.truncated')}</Note>
+        <div className="bg-surface-code border-track flex flex-col overflow-hidden rounded-md border">
+            <div className="relative">
+                <pre
+                    id={bodyId}
+                    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+                    tabIndex={collapsed ? undefined : 0}
+                    aria-label={t('liveMetrics.statusCodes.sample.body')}
+                    className={cn(
+                        'text-syntax-string px-3 py-2 font-mono text-sm break-all whitespace-pre-wrap outline-none focus-visible:ring-1 focus-visible:ring-inset',
+                        expanded ? 'max-h-96 overflow-auto' : 'overflow-hidden',
+                    )}
+                >
+                    {collapsed ? `${text.slice(0, PREVIEW_CHARS)}…` : text}
+                </pre>
+                {collapsed ? (
+                    <div
+                        aria-hidden
+                        className="from-surface-code pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-linear-to-t to-transparent"
+                    />
                 ) : null}
             </div>
+            {long ? (
+                <button
+                    type="button"
+                    aria-expanded={expanded}
+                    aria-controls={bodyId}
+                    className="border-track text-fg-secondary hover:bg-surface-2 hover:text-fg focus-visible:ring-accent/40 flex items-center gap-2 border-t px-3 py-1.5 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset"
+                    onClick={() => setExpanded(!expanded)}
+                >
+                    <ChevronDown
+                        aria-hidden
+                        className={cn(
+                            'size-3.5 shrink-0 transition-transform motion-reduce:transition-none',
+                            expanded && 'rotate-180',
+                        )}
+                    />
+                    <span className="font-medium">
+                        {expanded
+                            ? t('liveMetrics.statusCodes.sample.showLess')
+                            : t('liveMetrics.statusCodes.sample.showMore', {
+                                  count: text.length,
+                                  formatted: format(text.length),
+                              })}
+                    </span>
+                    <span className="ml-auto">{truncated}</span>
+                </button>
+            ) : null}
+            {!long && truncated ? (
+                <p className="border-track border-t px-3 py-1.5 text-sm">{truncated}</p>
+            ) : null}
         </div>
     );
 }

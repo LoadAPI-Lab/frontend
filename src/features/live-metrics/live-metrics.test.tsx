@@ -568,9 +568,12 @@ describe('StatusCodesCard', () => {
         expect(shown.textContent).toHaveLength(PREVIEW_CHARS + 1);
         expect(screen.getByText('Only the first 2 KB was kept.')).toBeInTheDocument();
 
-        await user.click(screen.getByRole('button', { name: 'Show more' }));
+        const toggle = screen.getByRole('button', { name: /^Show full body · 611 characters/ });
+        expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await user.click(toggle);
         expect(screen.getByLabelText('Response body')).toHaveTextContent(body);
-        expect(screen.getByRole('button', { name: 'Show less' })).toBeInTheDocument();
+        expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        expect(toggle).toHaveAccessibleName(/^Collapse body/);
     });
 
     it('keeps rows open when several are toggled at once', () => {

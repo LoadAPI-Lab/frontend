@@ -775,8 +775,9 @@
                 "emptyBody": "Empty body.",
                 "binary": "Binary body, not shown.",
                 "truncated": "Only the first 2 KB was kept.",
-                "showMore": "Show more",
-                "showLess": "Show less"
+                "showMore_one": "Show full body · {{formatted}} character",
+                "showMore_other": "Show full body · {{formatted}} characters",
+                "showLess": "Collapse body"
             }
         },
         "charts": {
