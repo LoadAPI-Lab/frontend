@@ -82,6 +82,8 @@ function Panel({ seconds, live = false, troubled = false, failing = false }: Pan
                 <StatusCodesCard
                     codes={totals.codes}
                     networkErrors={totals.networkErrors}
+                    samples={totals.samples}
+                    errorSamples={totals.errorSamples}
                     target={TARGET}
                 />
             </div>
@@ -143,6 +145,22 @@ export const ErrorsWithTrouble: Story = {
         await expect(badge).toBeVisible();
         await expect(badge).toHaveTextContent(/went out later than scheduled/);
         await expect(canvas.getByRole('rowheader', { name: 'Timeout' })).toBeVisible();
+    },
+};
+
+export const SampleResponses: Story = {
+    args: { troubled: true },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const notFound = canvas.getByRole('button', { name: '404 Not Found' });
+        await expect(notFound).toHaveAttribute('aria-expanded', 'false');
+        await userEvent.click(notFound);
+        await expect(notFound).toHaveAttribute('aria-expanded', 'true');
+        await expect(canvas.getByLabelText('Response body')).toHaveTextContent('Task not found');
+        await userEvent.click(canvas.getByRole('button', { name: '503 Service Unavailable' }));
+        await expect(canvas.getByText('Only the first 2 KB was kept.')).toBeVisible();
+        await userEvent.click(canvas.getByRole('button', { name: 'Timeout' }));
+        await expect(canvas.getByText(/context deadline exceeded/)).toBeVisible();
     },
 };
 

@@ -1,7 +1,7 @@
 import { http, HttpResponse, sse } from 'msw';
 import { z } from 'zod';
 
-import type { RunResult, RunStatus, Snapshot } from '@/api/live';
+import type { ResponseSample, RunResult, RunStatus, Snapshot } from '@/api/live';
 
 import { coreError } from './core-error';
 import { mockScenarioLink } from './scenarios';
@@ -213,6 +213,44 @@ function sum(values: readonly number[]) {
     return values.reduce((total, value) => total + value, 0);
 }
 
+const MOCK_SAMPLES: Record<string, ResponseSample> = {
+    '200': {
+        headers: { 'content-type': 'application/json', 'x-request-id': 'req-7f3a' },
+        body: JSON.stringify({ id: 'task_81', title: 'Write docs', status: 'open' }),
+    },
+    '404': {
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ error: 'NOT_FOUND', message: 'Task not found' }),
+    },
+    '503': {
+        headers: { 'content-type': 'text/html', 'retry-after': '30' },
+        body: `<html><body><h1>503 Service Unavailable</h1>${'<p>Upstream is busy.</p>'.repeat(40)}</body></html>`,
+        truncated: true,
+    },
+};
+
+const MOCK_TIMEOUT_MESSAGE =
+    'context deadline exceeded (Client.Timeout exceeded while awaiting headers)';
+
+function samplesFor(codes: Record<string, number>) {
+    return Object.fromEntries(
+        Object.keys(codes).flatMap((code) => {
+            const sample = MOCK_SAMPLES[code];
+            return sample ? [[code, sample]] : [];
+        }),
+    );
+}
+
+function mergeSamples<T>(maps: readonly (Record<string, T> | undefined)[]) {
+    const merged: Record<string, T> = {};
+    for (const map of maps) {
+        for (const [key, value] of Object.entries(map ?? {})) {
+            merged[key] ??= value;
+        }
+    }
+    return merged;
+}
+
 function mergeCounts(maps: readonly (Record<string, number> | undefined)[]) {
     const merged: Record<string, number> = {};
     for (const map of maps) {
@@ -259,6 +297,8 @@ export function mockResult(run: MockRun): RunResult {
                 },
                 statusCodes: mergeCounts(routes.map((route) => route.statusCodes)),
                 errors: { timeout: sum(routes.map((route) => route.errors?.timeout ?? 0)) },
+                samples: mergeSamples(routes.map((route) => route.samples)),
+                errorSamples: mergeSamples(routes.map((route) => route.errorSamples)),
             },
         ],
     };
@@ -281,6 +321,11 @@ export function mockSnapshot(run: MockRun, second: number): Snapshot {
     const clientErrors = Math.round(actualRps * 0.02);
     const ok = actualRps - serverErrors - clientErrors - timeouts;
     const base = 38 + wobble(second + 3) * 8 + ramp * 6;
+    const codes: Record<string, number> = {
+        '200': ok,
+        '404': clientErrors,
+        ...(serverErrors > 0 ? { '503': serverErrors } : {}),
+    };
     if (run.url.includes(MOCK_NOT_FOUND_PATH)) {
         return {
             testId: run.id,
@@ -301,6 +346,7 @@ export function mockSnapshot(run: MockRun, second: number): Snapshot {
                         p99Ms: Math.round(base * 3),
                     },
                     statusCodes: { '404': actualRps },
+                    samples: samplesFor({ '404': actualRps }),
                 },
             ],
         };
@@ -328,12 +374,14 @@ export function mockSnapshot(run: MockRun, second: number): Snapshot {
                     p95Ms: Math.round(base * 2.3),
                     p99Ms: Math.round(base * 3.4),
                 },
-                statusCodes: {
-                    '200': ok,
-                    '404': clientErrors,
-                    ...(serverErrors > 0 ? { '503': serverErrors } : {}),
-                },
-                ...(timeouts > 0 ? { errors: { timeout: timeouts } } : {}),
+                statusCodes: codes,
+                samples: samplesFor(codes),
+                ...(timeouts > 0
+                    ? {
+                          errors: { timeout: timeouts },
+                          errorSamples: { timeout: MOCK_TIMEOUT_MESSAGE },
+                      }
+                    : {}),
             },
         ],
     };
