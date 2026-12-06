@@ -1,4 +1,4 @@
-import type { RunStatus, Snapshot } from './schemas';
+import { isFinalStatus, type RunStatus, type Snapshot } from './schemas';
 
 export type LiveConnection = 'connecting' | 'open' | 'reconnecting' | 'closed' | 'expired' | 'lost';
 
@@ -9,15 +9,29 @@ export interface LiveState {
     connection: LiveConnection;
 }
 
+export interface LiveStatus {
+    status: RunStatus | null;
+    reason: string | null;
+    connection: LiveConnection;
+    isFinal: boolean;
+}
+
 const INITIAL: LiveState = { status: null, reason: null, snapshots: [], connection: 'connecting' };
+
+function statusOf({ status, reason, connection }: LiveState): LiveStatus {
+    return { status, reason, connection, isFinal: isFinalStatus(status) };
+}
 
 export class LiveRunStore {
     private state: LiveState = INITIAL;
+    private status: LiveStatus = statusOf(INITIAL);
     private readonly listeners = new Set<() => void>();
 
     constructor(private readonly maxPoints: number) {}
 
     getState = (): LiveState => this.state;
+
+    getStatus = (): LiveStatus => this.status;
 
     subscribe = (listener: () => void): (() => void) => {
         this.listeners.add(listener);
@@ -63,6 +77,14 @@ export class LiveRunStore {
 
     private set(changes: Partial<LiveState>) {
         this.state = { ...this.state, ...changes };
+        const { status, reason, connection } = this.state;
+        if (
+            status !== this.status.status ||
+            reason !== this.status.reason ||
+            connection !== this.status.connection
+        ) {
+            this.status = statusOf(this.state);
+        }
         for (const listener of this.listeners) {
             listener();
         }

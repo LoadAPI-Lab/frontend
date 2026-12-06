@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 
 import { runningTotals } from './aggregate';
-import { LiveRunStore, type LiveState } from './live-store';
+import { LiveRunStore, type LiveState, type LiveStatus } from './live-store';
 import { isFinalStatus } from './schemas';
 import { type StreamOptions, streamRun } from './snapshot-stream';
 
@@ -76,18 +76,24 @@ function acquire(runId: string, maxPoints: number): () => void {
 }
 
 const idle: LiveState = { status: null, reason: null, snapshots: [], connection: 'closed' };
+const idleStatus: LiveStatus = { status: null, reason: null, connection: 'closed', isFinal: false };
 const noop = () => () => null;
 
 export interface LiveTestOptions {
     durationSeconds?: number;
 }
 
-export function useLiveTest(runId: string | undefined, { durationSeconds }: LiveTestOptions = {}) {
+function useRunStore(runId: string | undefined, { durationSeconds }: LiveTestOptions) {
     const maxPoints = durationSeconds ? durationSeconds + EXTRA_POINTS : DEFAULT_POINTS;
     const store = runId ? entryFor(runId, maxPoints).store : null;
 
     useEffect(() => (runId ? acquire(runId, maxPoints) : undefined), [runId, maxPoints]);
 
+    return store;
+}
+
+export function useLiveTest(runId: string | undefined, options: LiveTestOptions = {}) {
+    const store = useRunStore(runId, options);
     const state = useSyncExternalStore(store?.subscribe ?? noop, store?.getState ?? (() => idle));
     const totals = useMemo(() => runningTotals(state.snapshots), [state.snapshots]);
 
@@ -97,6 +103,14 @@ export function useLiveTest(runId: string | undefined, { durationSeconds }: Live
         totals,
         isFinal: isFinalStatus(state.status),
     };
+}
+
+export function useLiveStatus(
+    runId: string | undefined,
+    options: LiveTestOptions = {},
+): LiveStatus {
+    const store = useRunStore(runId, options);
+    return useSyncExternalStore(store?.subscribe ?? noop, store?.getStatus ?? (() => idleStatus));
 }
 
 export type LiveTest = ReturnType<typeof useLiveTest>;

@@ -9,7 +9,7 @@ import {
     useTestRunsStop,
 } from '@/api/generated/endpoints/test-runs/test-runs';
 import type { StartTestRunDto } from '@/api/generated/model';
-import { useLiveTest } from '@/api/live';
+import { useLiveStatus } from '@/api/live';
 import { toast } from '@/components/ui/toast';
 
 import { type RequestBlock, requestBlock } from './request-block';
@@ -61,7 +61,7 @@ export function useTestRunControls({
     const issues = validateConfig(config);
     const block = startBlock(target, body, Object.keys(issues).length === 0);
 
-    const live = useLiveTest(runId, { durationSeconds: config.durationSeconds ?? undefined });
+    const live = useLiveStatus(runId, { durationSeconds: config.durationSeconds ?? undefined });
     const queryClient = useQueryClient();
     const refreshActiveRuns = () =>
         void queryClient.invalidateQueries({ queryKey: getTestRunsListQueryKey() });
