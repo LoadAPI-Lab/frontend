@@ -55,9 +55,10 @@ const authSchema = z.discriminatedUnion('kind', [
     }),
 ]);
 
-const PLACEHOLDER_ONLY_RE = /^(\s*\{\{\$?\w+\}\}\s*)+$/;
-const maskSecret = (value: string) =>
-    value === '' || PLACEHOLDER_ONLY_RE.test(value) ? value : '***';
+const PLACEHOLDER_RE = /\{\{\$?\w+\}\}/g;
+const isPlaceholderOnly = (value: string) =>
+    value.trim() !== '' && value.replace(PLACEHOLDER_RE, '').trim() === '';
+const maskSecret = (value: string) => (value === '' || isPlaceholderOnly(value) ? value : '***');
 
 function maskAuth(auth: MockAuth): MockAuth {
     if (auth.kind === 'bearer') {
