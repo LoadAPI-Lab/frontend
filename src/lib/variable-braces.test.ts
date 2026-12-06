@@ -1,7 +1,13 @@
 import { fireEvent } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { braceEdit, closeVariableBraces } from './variable-braces';
+import {
+    braceEdit,
+    closeVariableBraces,
+    insertVariableName,
+    matchVariables,
+    variableTokenAt,
+} from './variable-braces';
 
 describe('braceEdit', () => {
     it('closes {{ and leaves the caret between the braces', () => {
@@ -124,5 +130,72 @@ describe('closeVariableBraces', () => {
         const input = textInput('{', 1);
         expect(handle(input, '{', { ctrlKey: true })).toBe(true);
         expect(input.value).toBe('{');
+    });
+});
+
+describe('variableTokenAt', () => {
+    it('finds the name being typed after {{', () => {
+        expect(variableTokenAt('/tasks/{{ta}}', 11)).toEqual({
+            from: 9,
+            to: 11,
+            query: 'ta',
+            closed: true,
+        });
+    });
+
+    it('covers the rest of the name after the caret', () => {
+        expect(variableTokenAt('{{taskId}}', 4)).toEqual({
+            from: 2,
+            to: 8,
+            query: 'ta',
+            closed: true,
+        });
+    });
+
+    it('works on an unclosed or empty placeholder', () => {
+        expect(variableTokenAt('Bearer {{', 9)).toEqual({
+            from: 9,
+            to: 9,
+            query: '',
+            closed: false,
+        });
+    });
+
+    it('is null outside a placeholder', () => {
+        expect(variableTokenAt('/tasks/{{id}}/x', 15)).toBeNull();
+        expect(variableTokenAt('{ta', 3)).toBeNull();
+        expect(variableTokenAt('{{a b', 5)).toBeNull();
+    });
+});
+
+describe('matchVariables', () => {
+    const names = ['taskId', 'token', '$uuid', '$timestamp'];
+
+    it('matches anywhere in the name, ignoring case, in the given order', () => {
+        expect(matchVariables(names, 'T')).toEqual(['taskId', 'token', '$timestamp']);
+        expect(matchVariables(names, '')).toEqual(names);
+        expect(matchVariables(names, '$')).toEqual(['$uuid', '$timestamp']);
+    });
+
+    it('leaves out a name typed in full', () => {
+        expect(matchVariables(names, 'token')).toEqual([]);
+    });
+});
+
+describe('insertVariableName', () => {
+    it('replaces the partial name and keeps the closing braces', () => {
+        const token = { from: 9, to: 11, query: 'ta', closed: true };
+        expect(insertVariableName('/tasks/{{ta}}/x', token, 'taskId')).toEqual({
+            value: '/tasks/{{taskId}}/x',
+            caret: 17,
+        });
+    });
+
+    it('adds the closing braces when missing', () => {
+        const token = { from: 9, to: 9, query: '', closed: false };
+        expect(insertVariableName('Bearer {{', token, 'token')).toEqual({
+            value: 'Bearer {{token}}',
+            caret: 16,
+        });
     });
 });

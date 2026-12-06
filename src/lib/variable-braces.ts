@@ -80,3 +80,36 @@ export function closeVariableBraces(event: BraceKeyEvent) {
         applyEdit(input, edit);
     }
 }
+
+export interface VariableToken {
+    from: number;
+    to: number;
+    query: string;
+    closed: boolean;
+}
+
+const tokenBefore = /\{\{([\w$]*)$/;
+const nameAfter = /^[\w$]*/;
+
+export function variableTokenAt(value: string, caret: number): VariableToken | null {
+    const query = tokenBefore.exec(value.slice(0, caret))?.[1];
+    if (query === undefined) {
+        return null;
+    }
+    const rest = nameAfter.exec(value.slice(caret))?.[0] ?? '';
+    const to = caret + rest.length;
+    return { from: caret - query.length, to, query, closed: value.startsWith('}}', to) };
+}
+
+export function matchVariables(names: readonly string[], query: string): string[] {
+    const needle = query.toLowerCase();
+    return names.filter((name) => name !== query && name.toLowerCase().includes(needle));
+}
+
+export function insertVariableName(value: string, token: VariableToken, name: string) {
+    const close = token.closed ? '' : '}}';
+    return {
+        value: value.slice(0, token.from) + name + close + value.slice(token.to),
+        caret: token.from + name.length + 2,
+    };
+}

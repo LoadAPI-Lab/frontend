@@ -31,3 +31,5 @@ export function unknownGenerators(text: string): string[] {
 }
 
 export const generatorToken = (name: Generator) => `{{$${name}}}`;
+
+export const generatorNames: readonly string[] = GENERATORS.map((name) => `$${name}`);
