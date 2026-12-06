@@ -56,6 +56,7 @@ export function JsonBodyEditor({
     const host = useRef<HTMLDivElement>(null);
     const view = useRef<EditorView | null>(null);
     const onChangeRef = useRef(onChange);
+    const variablesRef = useRef(variables);
     const readOnlyCompartment = useRef(new Compartment());
     const issuesId = useId();
     const issues = useMemo(() => validateJsonBody(value), [value]);
@@ -72,6 +73,10 @@ export function JsonBodyEditor({
     }, [onChange]);
 
     useEffect(() => {
+        variablesRef.current = variables;
+    }, [variables]);
+
+    useEffect(() => {
         const { value: doc, label, emptyText, describedBy, readOnly: locked } = initial.current;
         const editor = host.current
             ? new EditorView({
@@ -83,6 +88,7 @@ export function JsonBodyEditor({
                               label,
                               emptyText,
                               describedBy,
+                              getVariables: () => variablesRef.current,
                               onDocChange: (text) => onChangeRef.current(text),
                           }),
                           readOnlyCompartment.current.of(readOnlyExtension(locked)),

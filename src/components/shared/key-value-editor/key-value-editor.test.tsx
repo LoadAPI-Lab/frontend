@@ -7,7 +7,7 @@ import type { KeyValueRow } from '@/lib/request-draft';
 
 import { KeyValueEditor } from './key-value-editor';
 
-function Headers({ valueTakesVariables }: { valueTakesVariables: boolean }) {
+function Headers() {
     const [rows, setRows] = useState<KeyValueRow[]>([{ id: 'a', key: 'Authorization', value: '' }]);
     return (
         <KeyValueEditor
@@ -17,16 +17,18 @@ function Headers({ valueTakesVariables }: { valueTakesVariables: boolean }) {
             valueLabel="Value"
             addLabel="Add"
             removeLabel={(index) => `Remove ${index}`}
-            valueTakesVariables={valueTakesVariables}
+            valueVariables={['token', 'taskId', '$uuid']}
         />
     );
 }
 
+const optionNames = () => screen.queryAllByRole('option').map((option) => option.textContent);
+
 describe('KeyValueEditor', () => {
     it('closes {{ in values that take variables', async () => {
         const user = userEvent.setup();
-        render(<Headers valueTakesVariables />);
-        const value = screen.getByRole('textbox', { name: 'Value 1' });
+        render(<Headers />);
+        const value = screen.getByRole('combobox', { name: 'Value 1' });
         await user.type(value, 'Bearer {{{{token');
         expect(value).toHaveValue('Bearer {{token}}');
         expect(value).toHaveProperty('selectionStart', 'Bearer {{token'.length);
@@ -34,10 +36,38 @@ describe('KeyValueEditor', () => {
         expect(value).toHaveValue('Bearer {{token}} ');
     });
 
+    it('suggests variables after {{ and fills the one picked', async () => {
+        const user = userEvent.setup();
+        render(<Headers />);
+        const value = screen.getByRole('combobox', { name: 'Value 1' });
+        await user.type(value, 'Bearer {{{{');
+        expect(optionNames()).toEqual(['token', 'taskId', '$uuid']);
+        await user.keyboard('t');
+        expect(optionNames()).toEqual(['token', 'taskId']);
+        await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+        expect(value).toHaveValue('Bearer {{taskId}}');
+        expect(optionNames()).toEqual([]);
+        await user.keyboard('/x');
+        expect(value).toHaveValue('Bearer {{taskId}}/x');
+    });
+
+    it('closes on Escape and keeps what was typed', async () => {
+        const user = userEvent.setup();
+        render(<Headers />);
+        const value = screen.getByRole('combobox', { name: 'Value 1' });
+        await user.type(value, '{{{{to');
+        expect(optionNames()).toEqual(['token']);
+        await user.keyboard('{Escape}');
+        expect(optionNames()).toEqual([]);
+        expect(value).toHaveValue('{{to}}');
+        await user.keyboard('k');
+        expect(optionNames()).toEqual([]);
+    });
+
     it('leaves pasted text and other fields as typed', async () => {
         const user = userEvent.setup();
-        render(<Headers valueTakesVariables />);
-        const value = screen.getByRole('textbox', { name: 'Value 1' });
+        render(<Headers />);
+        const value = screen.getByRole('combobox', { name: 'Value 1' });
         await user.click(value);
         await user.paste('{{token');
         expect(value).toHaveValue('{{token');

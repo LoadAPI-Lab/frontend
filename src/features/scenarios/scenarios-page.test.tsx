@@ -99,7 +99,7 @@ describe('ScenariosPage', () => {
         expect(
             screen.getByText('Enter a full URL starting with http:// or https://.'),
         ).toBeVisible();
-        await user.click(screen.getByRole('textbox', { name: 'Step 1 URL' }));
+        await user.click(screen.getByRole('combobox', { name: 'Step 1 URL' }));
         await user.paste('http://testserver:8080/tasks/{{taskId}}');
 
         expect(screen.getByText('Uses {{taskId}}, but no earlier step extracts it.')).toBeVisible();
@@ -228,7 +228,7 @@ describe('ScenariosPage', () => {
             within(stepAt(index)).getByRole('button', { name: /^(POST|GET|DELETE)/ });
 
         await user.click(toggle(0));
-        await user.clear(screen.getByRole('textbox', { name: 'Step 1 URL' }));
+        await user.clear(screen.getByRole('combobox', { name: 'Step 1 URL' }));
         await user.click(toggle(0));
         expect(toggle(0)).toHaveAttribute('aria-expanded', 'false');
 

@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 
+import { VariableInput } from '@/components/shared/variable-input';
 import { Autocomplete } from '@/components/ui/autocomplete';
 import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
@@ -8,7 +9,6 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/cn';
 import { withoutUsed } from '@/lib/http-headers';
 import { type KeyValueRow, newRow } from '@/lib/request-draft';
-import { closeVariableBraces } from '@/lib/variable-braces';
 
 export interface KeyValueEditorProps {
     rows: KeyValueRow[];
@@ -22,7 +22,7 @@ export interface KeyValueEditorProps {
     valuePlaceholder?: string;
     readOnly?: boolean;
     showLabels?: boolean;
-    valueTakesVariables?: boolean;
+    valueVariables?: readonly string[];
     emptyText?: string;
     className?: string;
 }
@@ -39,7 +39,7 @@ export function KeyValueEditor({
     valuePlaceholder,
     readOnly = false,
     showLabels = false,
-    valueTakesVariables = false,
+    valueVariables,
     emptyText,
     className,
 }: KeyValueEditorProps) {
@@ -105,16 +105,27 @@ export function KeyValueEditor({
                                     onValueChange={(key) => update(row.id, { key })}
                                 />
                             )}
-                            <Input
-                                aria-label={`${valueLabel} ${index + 1}`}
-                                value={row.value}
-                                placeholder={valuePlaceholder}
-                                spellCheck={false}
-                                readOnly={readOnly}
-                                className="flex-1 font-mono"
-                                onKeyDown={valueTakesVariables ? closeVariableBraces : undefined}
-                                onValueChange={(value) => update(row.id, { value })}
-                            />
+                            {valueVariables && !readOnly ? (
+                                <VariableInput
+                                    aria-label={`${valueLabel} ${index + 1}`}
+                                    value={row.value}
+                                    variables={valueVariables}
+                                    placeholder={valuePlaceholder}
+                                    spellCheck={false}
+                                    className="flex-1 font-mono"
+                                    onValueChange={(value) => update(row.id, { value })}
+                                />
+                            ) : (
+                                <Input
+                                    aria-label={`${valueLabel} ${index + 1}`}
+                                    value={row.value}
+                                    placeholder={valuePlaceholder}
+                                    spellCheck={false}
+                                    readOnly={readOnly}
+                                    className="flex-1 font-mono"
+                                    onValueChange={(value) => update(row.id, { value })}
+                                />
+                            )}
                             {readOnly ? null : (
                                 <IconButton
                                     variant="ghost"
