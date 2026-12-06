@@ -119,3 +119,5 @@ test-results/
 !.vscode/settings.json
 
 .tanstack/
+
+stats.html

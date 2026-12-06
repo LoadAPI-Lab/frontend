@@ -1,6 +1,6 @@
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useRouterState, useSearch } from '@tanstack/react-router';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useActiveRun } from '@/api/live';
@@ -26,7 +26,6 @@ import { CollectionsRail } from './collections-rail';
 import { CollectionsSearch } from './collections-search';
 import { CollectionsTree } from './collections-tree';
 import { DeleteSpecDialog } from './delete-spec-dialog';
-import { ImportDialog } from './import-dialog';
 import { openImportDialog, useImportDialogOpen } from './import-dialog-store';
 import type { SpecChanges } from './import-spec';
 import { RenameSpecDialog } from './rename-spec-dialog';
@@ -34,6 +33,10 @@ import { ScratchRow } from './scratch-row';
 import type { SpecAction } from './spec-actions';
 import { specNodeId } from './spec-tree';
 import { useExpanded } from './use-expanded';
+
+const ImportDialog = lazy(async () => ({
+    default: (await import('./import-dialog')).ImportDialog,
+}));
 
 interface PendingAction {
     action: SpecAction;
@@ -87,6 +90,10 @@ export function CollectionsSidebar() {
     const navigate = useNavigate();
     const [expanded, setExpanded] = useExpanded();
     const [importing, setImporting] = useImportDialogOpen();
+    const [importUsed, setImportUsed] = useState(importing);
+    if (importing && !importUsed) {
+        setImportUsed(true);
+    }
     const [specAction, setSpecAction] = useState<PendingAction | null>(null);
     const [specActionOpen, setSpecActionOpen] = useState(false);
     const search = useSearch({ strict: false });
@@ -254,37 +261,41 @@ export function CollectionsSidebar() {
                     }}
                 />
             </Sidebar>
-            <ImportDialog
-                open={importing}
-                onOpenChange={setImporting}
-                onImported={({ spec }) => setExpanded(specNodeId(spec.id), true)}
-            />
-            {specAction?.action === 'rename' ? (
-                <RenameSpecDialog
-                    key={specAction.spec.id}
-                    spec={specAction.spec}
-                    open={specActionOpen}
-                    onOpenChange={setSpecActionOpen}
-                    onRenamed={(spec) =>
-                        toast.success({ title: t('collections.renamed', { name: spec.name }) })
-                    }
-                />
-            ) : null}
-            {specAction?.action === 'reimport' ? (
-                <ImportDialog
-                    key={specAction.spec.id}
-                    replacing={specAction.spec}
-                    open={specActionOpen}
-                    onOpenChange={setSpecActionOpen}
-                    onImported={({ spec, changes }) => {
-                        setExpanded(specNodeId(spec.id), true);
-                        toast.success({
-                            title: t('collections.reimported.title', { name: spec.name }),
-                            description: changes ? changesText(t, changes) : undefined,
-                        });
-                    }}
-                />
-            ) : null}
+            <Suspense fallback={null}>
+                {importUsed ? (
+                    <ImportDialog
+                        open={importing}
+                        onOpenChange={setImporting}
+                        onImported={({ spec }) => setExpanded(specNodeId(spec.id), true)}
+                    />
+                ) : null}
+                {specAction?.action === 'rename' ? (
+                    <RenameSpecDialog
+                        key={specAction.spec.id}
+                        spec={specAction.spec}
+                        open={specActionOpen}
+                        onOpenChange={setSpecActionOpen}
+                        onRenamed={(spec) =>
+                            toast.success({ title: t('collections.renamed', { name: spec.name }) })
+                        }
+                    />
+                ) : null}
+                {specAction?.action === 'reimport' ? (
+                    <ImportDialog
+                        key={specAction.spec.id}
+                        replacing={specAction.spec}
+                        open={specActionOpen}
+                        onOpenChange={setSpecActionOpen}
+                        onImported={({ spec, changes }) => {
+                            setExpanded(specNodeId(spec.id), true);
+                            toast.success({
+                                title: t('collections.reimported.title', { name: spec.name }),
+                                description: changes ? changesText(t, changes) : undefined,
+                            });
+                        }}
+                    />
+                ) : null}
+            </Suspense>
             <DeleteSpecDialog
                 spec={specAction?.action === 'delete' ? specAction.spec : null}
                 open={specActionOpen && specAction?.action === 'delete'}

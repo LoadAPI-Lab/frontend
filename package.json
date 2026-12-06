@@ -4,11 +4,19 @@
     "private": true,
     "license": "MIT",
     "type": "module",
+    "sideEffects": [
+        "*.css",
+        "./src/main.tsx",
+        "./src/app/i18n.ts",
+        "./src/mocks/**"
+    ],
     "scripts": {
         "dev": "vite",
         "dev:mock": "vite --mode mock",
         "build": "tsc -b && vite build",
         "build:mock": "tsc -b && vite build --mode mock",
+        "build:analyze": "ANALYZE=1 vite build",
+        "size": "node scripts/check-bundle-size.mjs",
         "preview": "vite preview",
         "typecheck": "tsc -b",
         "lint": "oxlint",
@@ -93,6 +101,7 @@
         "oxfmt": "^0.81.0",
         "oxlint": "^1.96.0",
         "oxlint-tsgolint": "^7.0.2009",
+        "rollup-plugin-visualizer": "^7.3.0",
         "storybook": "^11.0.1",
         "tailwindcss": "^4.3.5",
         "typescript": "^7.0.2",

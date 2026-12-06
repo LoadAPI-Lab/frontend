@@ -47,6 +47,9 @@ jobs:
             - name: Build
               run: pnpm build
 
+            - name: Bundle size
+              run: pnpm size
+
     browser:
         name: Storybook and E2E (mocked)
         runs-on: ubuntu-latest
