@@ -7,7 +7,7 @@
  */
 
 /**
- * Stored test config. Its shape follows `type`. Secret values are masked: secret header values become *** (Authorization keeps its scheme, e.g. "Bearer ***") and secret URL query parameter values become ***. Template placeholders such as {{accessToken}} are kept. Bodies are returned as stored
+ * Stored test config. Its shape follows `type`. Secret values are masked: secret header values become *** (Authorization keeps its scheme, e.g. "Bearer ***") and secret URL query parameter values become ***. Scenario auth secrets (bearer token, basic password, API key value) become ***. Template placeholders such as {{accessToken}} are kept. Bodies are returned as stored
  */
 export type TestRunResponseDtoConfig = {
   /** Tested request */
@@ -61,4 +61,20 @@ export type TestRunResponseDtoConfig = {
   path: string;
 }[];
 })[];
+  /** Auth applied to every step. A step header (or query parameter for an API key in the query) with the same name overrides it. Values may use {{variables}} extracted by steps; until they are extracted, steps run without auth */
+  auth?: {
+  kind: 'none';
+} | {
+  kind: 'bearer';
+  token: string;
+} | {
+  kind: 'basic';
+  username: string;
+  password: string;
+} | {
+  kind: 'apiKey';
+  name: string;
+  value: string;
+  location: 'header' | 'query';
+};
 };

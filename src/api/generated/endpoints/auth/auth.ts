@@ -89,6 +89,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
     /**
+ * Reads the refresh_token cookie, rotates it and sets new access_token and refresh_token cookies. A refresh token that was already used revokes the whole session. Every 401 clears both cookies. Public.
  * @summary Refresh the session
  */
 export const useAuthRefresh = <TError = ErrorType<GlobalErrorResponseOutput>,
@@ -163,6 +164,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
     /**
+ * Revokes the session of the refresh_token cookie when it is valid and always clears both auth cookies. Idempotent. Public.
  * @summary Sign out
  */
 export const useAuthLogout = <TError = ErrorType<GlobalErrorResponseOutput>,

@@ -42,6 +42,26 @@ import type { ErrorType } from '../../../fetcher';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, value]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -72,25 +92,11 @@ export const getApiSpecsImportUrl = () => {
  */
 export const apiSpecsImport = async (importApiSpecDto: ImportApiSpecDto, options?: Parameters<typeof orvalFetch>[1]): Promise<ApiSpecResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return orvalFetch<ApiSpecResponseDto>(getApiSpecsImportUrl(),
+  return orvalFetch<ApiSpecResponseDto>(getApiSpecsImportUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(importApiSpecDto)
   }
 );}
@@ -134,6 +140,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ApiSpecsImportMutationVariables = {data: ImportApiSpecDto}
 
     /**
+ * Validates an OpenAPI 3.0 or 3.1 document given as YAML or JSON text, resolves internal $ref values, normalizes it into servers and endpoints and stores it for the current user. External references are never resolved. The source text is never returned.
  * @summary Import an OpenAPI document
  */
 export const useApiSpecsImport = <TError = ErrorType<GlobalErrorResponseOutput>,
@@ -202,6 +209,10 @@ export type ApiSpecsListQueryResult = NonNullable<Awaited<ReturnType<typeof apiS
 export type ApiSpecsListQueryError = ErrorType<GlobalErrorResponseOutput>
 
 
+/**
+ * Returns summaries of the specs of the current user, newest first, without pagination.
+ * @summary List API specs
+ */
 export function useApiSpecsList<TData = Awaited<ReturnType<typeof apiSpecsList>>, TError = ErrorType<GlobalErrorResponseOutput>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiSpecsList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -212,6 +223,10 @@ export function useApiSpecsList<TData = Awaited<ReturnType<typeof apiSpecsList>>
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns summaries of the specs of the current user, newest first, without pagination.
+ * @summary List API specs
+ */
 export function useApiSpecsList<TData = Awaited<ReturnType<typeof apiSpecsList>>, TError = ErrorType<GlobalErrorResponseOutput>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiSpecsList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -222,14 +237,18 @@ export function useApiSpecsList<TData = Awaited<ReturnType<typeof apiSpecsList>>
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns summaries of the specs of the current user, newest first, without pagination.
+ * @summary List API specs
+ */
 export function useApiSpecsList<TData = Awaited<ReturnType<typeof apiSpecsList>>, TError = ErrorType<GlobalErrorResponseOutput>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiSpecsList>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * Returns summaries of the specs of the current user, newest first, without pagination.
  * @summary List API specs
  */
-
 export function useApiSpecsList<TData = Awaited<ReturnType<typeof apiSpecsList>>, TError = ErrorType<GlobalErrorResponseOutput>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiSpecsList>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
@@ -303,6 +322,10 @@ export type ApiSpecsGetQueryResult = NonNullable<Awaited<ReturnType<typeof apiSp
 export type ApiSpecsGetQueryError = ErrorType<GlobalErrorResponseOutput>
 
 
+/**
+ * Returns the normalized spec with servers and endpoints. The source text is never included.
+ * @summary Get an API spec
+ */
 export function useApiSpecsGet<TData = Awaited<ReturnType<typeof apiSpecsGet>>, TError = ErrorType<GlobalErrorResponseOutput>>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiSpecsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -313,6 +336,10 @@ export function useApiSpecsGet<TData = Awaited<ReturnType<typeof apiSpecsGet>>, 
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the normalized spec with servers and endpoints. The source text is never included.
+ * @summary Get an API spec
+ */
 export function useApiSpecsGet<TData = Awaited<ReturnType<typeof apiSpecsGet>>, TError = ErrorType<GlobalErrorResponseOutput>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiSpecsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -323,14 +350,18 @@ export function useApiSpecsGet<TData = Awaited<ReturnType<typeof apiSpecsGet>>, 
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the normalized spec with servers and endpoints. The source text is never included.
+ * @summary Get an API spec
+ */
 export function useApiSpecsGet<TData = Awaited<ReturnType<typeof apiSpecsGet>>, TError = ErrorType<GlobalErrorResponseOutput>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiSpecsGet>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * Returns the normalized spec with servers and endpoints. The source text is never included.
  * @summary Get an API spec
  */
-
 export function useApiSpecsGet<TData = Awaited<ReturnType<typeof apiSpecsGet>>, TError = ErrorType<GlobalErrorResponseOutput>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiSpecsGet>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
@@ -363,25 +394,11 @@ export const getApiSpecsRenameUrl = (id: string,) => {
 export const apiSpecsRename = async (id: string,
     renameApiSpecDto: RenameApiSpecDto, options?: Parameters<typeof orvalFetch>[1]): Promise<ApiSpecSummaryResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return orvalFetch<ApiSpecSummaryResponseDto>(getApiSpecsRenameUrl(id),
+  return orvalFetch<ApiSpecSummaryResponseDto>(getApiSpecsRenameUrl(id),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(renameApiSpecDto)
   }
 );}
@@ -425,6 +442,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ApiSpecsRenameMutationVariables = {id: string;data: RenameApiSpecDto}
 
     /**
+ * Changes the display name and returns the spec summary.
  * @summary Rename an API spec
  */
 export const useApiSpecsRename = <TError = ErrorType<GlobalErrorResponseOutput>,
@@ -452,25 +470,11 @@ export const useApiSpecsRename = <TError = ErrorType<GlobalErrorResponseOutput>,
 export const apiSpecsUpdateContent = async (id: string,
     updateApiSpecContentDto: UpdateApiSpecContentDto, options?: Parameters<typeof orvalFetch>[1]): Promise<UpdatedApiSpecResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return orvalFetch<UpdatedApiSpecResponseDto>(getApiSpecsUpdateContentUrl(id),
+  return orvalFetch<UpdatedApiSpecResponseDto>(getApiSpecsUpdateContentUrl(id),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateApiSpecContentDto)
   }
 );}
@@ -514,6 +518,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ApiSpecsUpdateContentMutationVariables = {id: string;data: UpdateApiSpecContentDto}
 
     /**
+ * Validates and normalizes a new OpenAPI 3.0 or 3.1 document with the same rules as import and replaces the stored document, servers and endpoints. The id and import time stay the same; the display name changes only when given. On any error nothing is saved and the previous version stays. Returns the spec with a summary of added, changed and removed endpoints; an endpoint counts as changed when its parameters, request body or responses differ. The source text is never returned.
  * @summary Replace the content of an API spec
  */
 export const useApiSpecsUpdateContent = <TError = ErrorType<GlobalErrorResponseOutput>,
@@ -588,6 +593,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ApiSpecsDeleteMutationVariables = {id: string}
 
     /**
+ * Deletes the spec of the current user.
  * @summary Delete an API spec
  */
 export const useApiSpecsDelete = <TError = ErrorType<GlobalErrorResponseOutput>,
