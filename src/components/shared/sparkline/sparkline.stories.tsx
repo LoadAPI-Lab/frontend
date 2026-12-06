@@ -17,3 +17,6 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 export const WithGaps: Story = { args: { values: [10, 12, null, 14, 13, null, 15] } };
 export const Empty: Story = { args: { values: [] } };
+export const Labelled: Story = {
+    args: { values: [15, 9, 6, 3], label: 'p95 went from 15 ms to 3 ms over 4 runs' },
+};
