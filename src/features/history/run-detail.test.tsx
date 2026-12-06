@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vitest';
 
 import { server } from '@/mocks/server';
 
+import type { RunListItem } from './history-api';
 import { RunDetail } from './run-detail';
 
 const url = 'http://testserver:8080/fixed';
@@ -64,7 +65,7 @@ function serveRun(statuses: string[], build: (status: string) => object = single
     );
 }
 
-function renderDetail() {
+function renderDetail(listItems: RunListItem[] = []) {
     const client = new QueryClient({
         defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
     });
@@ -74,7 +75,7 @@ function renderDetail() {
                 <QueryClientProvider client={client}>
                     <RunDetail
                         runId="run-1"
-                        listItems={[]}
+                        listItems={listItems}
                     />
                 </QueryClientProvider>
             ),
@@ -162,5 +163,59 @@ describe('RunDetail for a run in progress', () => {
         expect(await screen.findByRole('button', { name: 'Stop test' })).toBeEnabled();
         expect(screen.queryByRole('button', { name: 'Re-run scenario' })).not.toBeInTheDocument();
         expect(screen.queryByRole('link', { name: 'View live' })).not.toBeInTheDocument();
+    });
+});
+
+const routeItem = (id: string, p95Ms: number, minutesAgo: number): RunListItem => ({
+    id,
+    type: 'single',
+    status: 'COMPLETED',
+    createdAt: new Date(Date.now() - minutesAgo * 60_000).toISOString(),
+    request: { method: 'GET', url },
+    targetRps: 100,
+    p95Ms,
+});
+
+describe('RunDetail header and route trend', () => {
+    it('shows the mode as a tag and the status as its own label', async () => {
+        serveRun(['COMPLETED']);
+        renderDetail();
+
+        expect(await screen.findByText('Completed')).toBeVisible();
+        expect(screen.getByText('Single')).toBeVisible();
+    });
+
+    it('describes the p95 sparkline in words and shows the change against the previous run', async () => {
+        serveRun(['COMPLETED']);
+        renderDetail([
+            routeItem('run-1', 3, 0),
+            routeItem('run-2', 6, 10),
+            routeItem('run-3', 9, 20),
+            routeItem('run-4', 15, 30),
+        ]);
+
+        expect(
+            await screen.findByRole('img', { name: 'p95 went from 15ms to 3ms over 4 runs' }),
+        ).toBeVisible();
+        expect(screen.getByText('p95 vs previous run')).toBeVisible();
+        expect(screen.getByText('▼ 3ms')).toBeVisible();
+    });
+
+    it('says the p95 stayed the same when it did not change', async () => {
+        serveRun(['COMPLETED']);
+        renderDetail([routeItem('run-1', 5, 0), routeItem('run-2', 5, 10)]);
+
+        expect(
+            await screen.findByRole('img', { name: 'p95 stayed at 5ms over 2 runs' }),
+        ).toBeVisible();
+        expect(screen.getAllByText('= 0ms').length).toBeGreaterThan(1);
+    });
+
+    it('leaves the sparkline out with a single run of the route', async () => {
+        serveRun(['COMPLETED']);
+        renderDetail([routeItem('run-1', 3, 0)]);
+
+        expect(await screen.findByText('Runs of this route')).toBeVisible();
+        expect(screen.queryByRole('img', { name: /p95 went from/ })).not.toBeInTheDocument();
     });
 });

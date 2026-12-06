@@ -91,3 +91,28 @@ export function elapsedSeconds(startedAt: string | undefined, now = Date.now()):
     }
     return Math.max(0, Math.floor((now - new Date(startedAt).getTime()) / 1000));
 }
+
+export interface P95Trend {
+    values: number[];
+    from: number;
+    to: number;
+    delta: number | null;
+}
+
+export function p95Trend(newestFirst: readonly { p95Ms?: number }[]): P95Trend | null {
+    const values = newestFirst
+        .map((run) => run.p95Ms)
+        .filter((value): value is number => value !== undefined)
+        .toReversed();
+    const [from] = values;
+    const to = values.at(-1);
+    if (values.length < 2 || from === undefined || to === undefined) {
+        return null;
+    }
+    const [latest, previous] = newestFirst;
+    const delta =
+        latest?.p95Ms === undefined || previous?.p95Ms === undefined
+            ? null
+            : latest.p95Ms - previous.p95Ms;
+    return { values, from, to, delta };
+}
