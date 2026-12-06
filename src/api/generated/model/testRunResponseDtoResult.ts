@@ -74,6 +74,19 @@ export type TestRunResponseDtoResult = {
   statusCodes?: {[key: string]: number};
   /** Network errors without an HTTP response by kind, absent without them */
   errors?: {[key: string]: number};
+  /** Sample response per status code, absent without responses */
+  samples?: {[key: string]: {
+  /** Allowlisted response headers, lower-case names */
+  headers?: {[key: string]: string};
+  /** First 2 KB of the body as text, absent when empty or binary */
+  body?: string;
+  /** True when the body was cut at 2 KB */
+  truncated?: boolean;
+  /** True when the body is not UTF-8 text */
+  binary?: boolean;
+}};
+  /** Sample error message per network error kind, absent without them */
+  errorSamples?: {[key: string]: string};
 })[];
 } | {
   /** Scenario totals */
