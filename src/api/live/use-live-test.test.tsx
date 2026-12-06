@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { FakeEventSource } from '@/test/fake-event-source';
 
 import type { Snapshot } from './schemas';
-import { MAX_KEPT_RUNS, useLiveTest } from './use-live-test';
+import { MAX_KEPT_RUNS, useLiveStatus, useLiveTest } from './use-live-test';
 
 const snapshot = (testId: string, elapsedSeconds: number): Snapshot => ({
     testId,
@@ -86,5 +86,41 @@ describe('useLiveTest', () => {
             useLiveTest(`run-${MAX_KEPT_RUNS}`, { durationSeconds: 10 }),
         );
         expect(newest.result.current.snapshots).toHaveLength(1);
+    });
+});
+
+describe('useLiveStatus', () => {
+    it('follows the run status without re-rendering on snapshots', () => {
+        let renders = 0;
+        const { result } = renderHook(() => {
+            renders += 1;
+            return useLiveStatus('run-s', { durationSeconds: 10 });
+        });
+        const source = streamFor('run-s');
+        act(() => source.emit('status', { status: 'RUNNING' }));
+        const afterStatus = renders;
+
+        act(() => {
+            source.emit('snapshot', snapshot('run-s', 1));
+            source.emit('snapshot', snapshot('run-s', 2));
+        });
+
+        expect(renders).toBe(afterStatus);
+        expect(result.current).toMatchObject({
+            status: 'RUNNING',
+            connection: 'open',
+            isFinal: false,
+        });
+
+        act(() => source.emit('status', { status: 'COMPLETED' }));
+
+        expect(result.current).toMatchObject({ status: 'COMPLETED', isFinal: true });
+    });
+
+    it('shares one stream with useLiveTest for the same run', () => {
+        renderHook(() => useLiveStatus('run-t'));
+        renderHook(() => useLiveTest('run-t'));
+
+        expect(FakeEventSource.instances).toHaveLength(1);
     });
 });

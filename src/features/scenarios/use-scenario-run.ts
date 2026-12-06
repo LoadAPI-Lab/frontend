@@ -10,7 +10,7 @@ import {
     useTestRunsStop,
 } from '@/api/generated/endpoints/test-runs/test-runs';
 import type { TestRunResponseDto } from '@/api/generated/model';
-import { isFinalStatus, useLiveTest } from '@/api/live';
+import { isFinalStatus, useLiveStatus } from '@/api/live';
 import { toast } from '@/components/ui/toast';
 
 import { configFingerprint, type ScenarioConfig } from './scenario-draft';
@@ -32,7 +32,7 @@ export function useScenarioRun(key: string, config: ScenarioConfig) {
     const queryClient = useQueryClient();
     const memory = useScenarioStore().runs[key];
     const runId = memory?.runId;
-    const live = useLiveTest(runId);
+    const live = useLiveStatus(runId);
     const final = live.isFinal;
 
     const run = useQuery({

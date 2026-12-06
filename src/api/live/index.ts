@@ -16,7 +16,7 @@ export {
     failingCause,
 } from './failing';
 export { type LatencySeries, latencySeries, snapshotLatency } from './latency';
-export type { LiveConnection, LiveState } from './live-store';
+export type { LiveConnection, LiveState, LiveStatus } from './live-store';
 export { type RunSummary, summarizeRunResult } from './result';
 export {
     errorSeries,
@@ -42,5 +42,6 @@ export {
     type LiveTestOptions,
     resetLiveRuns,
     setLiveStreamOptions,
+    useLiveStatus,
     useLiveTest,
 } from './use-live-test';

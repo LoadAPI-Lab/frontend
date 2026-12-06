@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useTestRunsGet } from '@/api/generated/endpoints/test-runs/test-runs';
-import { failingCause, snapshotLatency } from '@/api/live';
 import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/shared/empty-state';
 import { Card } from '@/components/ui/card';
@@ -17,14 +16,7 @@ import {
     useSpecHeaderNames,
 } from '@/features/collections';
 import { RecentRunsCard } from '@/features/history';
-import {
-    FailingWarning,
-    LiveCharts,
-    LiveStats,
-    RunFailure,
-    RunProgress,
-    StatusCodesCard,
-} from '@/features/live-metrics';
+import { RunFailure } from '@/features/live-metrics';
 import { exampleBody } from '@/lib/endpoint-request';
 import { headerSuggestions } from '@/lib/http-headers';
 import type { HttpMethod } from '@/lib/http-method';
@@ -51,6 +43,7 @@ import {
 import { ActiveRunBanner } from './active-run-banner';
 import { rememberBody, restoredDraft } from './endpoint-draft';
 import { EndpointHeader } from './endpoint-header';
+import { LiveRunFailing, LiveRunMetrics, LiveRunProgress, LiveRunStats } from './live-run-panels';
 import { NoEndpoint } from './no-endpoint';
 import { type PastRequest, pastRequest, pastScratch } from './past-run';
 import { RequestCard } from './request-card';
@@ -213,21 +206,16 @@ function Workspace({
     };
     const outcome = useRunOutcome(runId, live);
     const { summary } = outcome;
-    const totals = summary?.totals ?? live.totals;
     const limits = useRunLimits(runId) ?? controls.config;
     const locked = controls.phase !== 'idle';
-    const failing =
-        controls.phase === 'running' || controls.phase === 'stopping'
-            ? failingCause(live.snapshots)
-            : null;
     const hasResponse = sender.sending || Boolean(sender.outcome) || Boolean(sender.problem);
     const switchable = Boolean(runId) && !locked && hasResponse;
     const showResponse = !runId || (switchable && panel === 'response');
     const progress = runId ? (
-        <RunProgress
-            status={live.status}
-            elapsedSeconds={live.latest?.elapsedSeconds ?? summary?.durationSeconds ?? 0}
+        <LiveRunProgress
+            runId={runId}
             durationSeconds={limits.durationSeconds}
+            summary={summary}
         />
     ) : null;
     let chartsEmpty = t('stressTests.resultsLater');
@@ -344,25 +332,22 @@ function Workspace({
                 ) : route ? (
                     <>
                         {runId ? (
-                            <FailingWarning
+                            <LiveRunFailing
                                 key={runId}
-                                cause={failing}
+                                runId={runId}
+                                durationSeconds={limits.durationSeconds}
+                                watching={
+                                    controls.phase === 'running' || controls.phase === 'stopping'
+                                }
                                 stopping={controls.phase === 'stopping'}
                                 onStop={controls.stop}
                             />
                         ) : null}
-                        <LiveStats
-                            rps={summary?.avgRps ?? live.latest?.actualRps ?? null}
-                            latency={
-                                summary
-                                    ? summary.latency
-                                    : live.latest
-                                      ? snapshotLatency(live.latest)
-                                      : null
-                            }
-                            totals={totals}
-                            targetRps={summary?.targetRps ?? limits.targetRps}
-                            scope={summary ? 'run' : 'second'}
+                        <LiveRunStats
+                            runId={runId}
+                            durationSeconds={limits.durationSeconds}
+                            summary={summary}
+                            targetRps={limits.targetRps}
                         />
                         {outcome.failure ? <RunFailure reason={outcome.failure} /> : null}
                         <div className="grid grid-cols-2 items-start gap-3">
@@ -406,20 +391,13 @@ function Workspace({
                                         className="h-120"
                                     />
                                 ) : (
-                                    <>
-                                        <LiveCharts
-                                            snapshots={live.snapshots}
-                                            durationSeconds={limits.durationSeconds}
-                                            emptyMessage={chartsEmpty}
-                                        />
-                                        <StatusCodesCard
-                                            codes={totals.codes}
-                                            networkErrors={totals.networkErrors}
-                                            samples={totals.samples}
-                                            errorSamples={totals.errorSamples}
-                                            target={target}
-                                        />
-                                    </>
+                                    <LiveRunMetrics
+                                        runId={runId}
+                                        durationSeconds={limits.durationSeconds}
+                                        summary={summary}
+                                        emptyMessage={chartsEmpty}
+                                        target={target}
+                                    />
                                 )}
                             </div>
                         </div>
