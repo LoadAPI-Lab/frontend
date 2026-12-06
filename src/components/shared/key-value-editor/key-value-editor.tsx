@@ -1,10 +1,12 @@
 import { X } from 'lucide-react';
 
+import { Autocomplete } from '@/components/ui/autocomplete';
 import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
 import { PlusIcon } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/cn';
+import { withoutUsed } from '@/lib/http-headers';
 import { type KeyValueRow, newRow } from '@/lib/request-draft';
 import { closeVariableBraces } from '@/lib/variable-braces';
 
@@ -16,6 +18,7 @@ export interface KeyValueEditorProps {
     addLabel: string;
     removeLabel: (index: number) => string;
     keyPlaceholder?: string;
+    keySuggestions?: readonly string[];
     valuePlaceholder?: string;
     readOnly?: boolean;
     showLabels?: boolean;
@@ -32,6 +35,7 @@ export function KeyValueEditor({
     addLabel,
     removeLabel,
     keyPlaceholder,
+    keySuggestions,
     valuePlaceholder,
     readOnly = false,
     showLabels = false,
@@ -61,15 +65,46 @@ export function KeyValueEditor({
                             key={row.id}
                             className="flex items-center gap-1.5"
                         >
-                            <Input
-                                aria-label={`${keyLabel} ${index + 1}`}
-                                value={row.key}
-                                placeholder={keyPlaceholder}
-                                spellCheck={false}
-                                readOnly={readOnly}
-                                className="w-2/5 font-mono"
-                                onValueChange={(key) => update(row.id, { key })}
-                            />
+                            {keySuggestions && !readOnly ? (
+                                <Autocomplete.Root
+                                    items={withoutUsed(
+                                        keySuggestions,
+                                        rows
+                                            .filter((other) => other.id !== row.id)
+                                            .map((other) => other.key),
+                                    )}
+                                    value={row.key}
+                                    onValueChange={(key) => update(row.id, { key })}
+                                >
+                                    <Autocomplete.Input
+                                        aria-label={`${keyLabel} ${index + 1}`}
+                                        placeholder={keyPlaceholder}
+                                        spellCheck={false}
+                                        className="w-2/5 font-mono"
+                                    />
+                                    <Autocomplete.Popup>
+                                        {(name: string) => (
+                                            <Autocomplete.Item
+                                                key={name}
+                                                value={name}
+                                                className="font-mono"
+                                            >
+                                                {name}
+                                            </Autocomplete.Item>
+                                        )}
+                                    </Autocomplete.Popup>
+                                </Autocomplete.Root>
+                            ) : (
+                                <Input
+                                    aria-label={`${keyLabel} ${index + 1}`}
+                                    value={row.key}
+                                    placeholder={keyPlaceholder}
+                                    spellCheck={false}
+                                    readOnly={readOnly}
+                                    className="w-2/5 font-mono"
+                                    onValueChange={(key) => update(row.id, { key })}
+                                />
+                            )}
                             <Input
                                 aria-label={`${valueLabel} ${index + 1}`}
                                 value={row.value}

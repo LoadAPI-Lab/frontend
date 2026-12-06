@@ -10,7 +10,12 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs } from '@/components/ui/tabs';
 import { config } from '@/config';
-import { type ApiSpec, type Endpoint, isUsableServer } from '@/features/collections';
+import {
+    type ApiSpec,
+    type Endpoint,
+    isUsableServer,
+    useSpecHeaderNames,
+} from '@/features/collections';
 import { RecentRunsCard } from '@/features/history';
 import {
     FailingWarning,
@@ -21,6 +26,7 @@ import {
     StatusCodesCard,
 } from '@/features/live-metrics';
 import { exampleBody } from '@/lib/endpoint-request';
+import { headerSuggestions } from '@/lib/http-headers';
 import type { HttpMethod } from '@/lib/http-method';
 import {
     buildRequest,
@@ -116,6 +122,7 @@ function Workspace({
     onScratchCleared,
 }: WorkspaceProps) {
     const { t } = useTranslation();
+    const headerNames = headerSuggestions(useSpecHeaderNames());
     const [mode, setMode] = useState<Mode>('single');
     const modeHint =
         modes.find((candidate) => candidate.value === mode)?.hintKey ?? modes[0].hintKey;
@@ -365,6 +372,7 @@ function Workspace({
                                     onDraftChange={changeDraft}
                                     readOnly={locked}
                                     pathParams={route ? pathParamNames(route.url) : []}
+                                    headerSuggestions={headerNames}
                                     onFillExample={
                                         example === undefined
                                             ? undefined

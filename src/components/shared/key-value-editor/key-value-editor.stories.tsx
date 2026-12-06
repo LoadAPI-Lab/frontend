@@ -1,12 +1,21 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { headerSuggestions } from '@/lib/http-headers';
 import { type KeyValueRow, newRow } from '@/lib/request-draft';
 
 import { KeyValueEditor } from './key-value-editor';
 
-function Controlled({ initial, showLabels }: { initial: KeyValueRow[]; showLabels?: boolean }) {
+function Controlled({
+    initial,
+    showLabels,
+    suggest,
+}: {
+    initial: KeyValueRow[];
+    showLabels?: boolean;
+    suggest?: boolean;
+}) {
     const [rows, setRows] = useState(initial);
     return (
         <div className="w-[480px]">
@@ -20,6 +29,7 @@ function Controlled({ initial, showLabels }: { initial: KeyValueRow[]; showLabel
                 keyPlaceholder="Name"
                 valuePlaceholder="Value"
                 showLabels={showLabels}
+                keySuggestions={suggest ? headerSuggestions(['X-Tenant']) : undefined}
             />
         </div>
     );
@@ -31,10 +41,11 @@ const meta = {
         <Controlled
             initial={args.initial}
             showLabels={args.showLabels}
+            suggest={args.suggest}
         />
     ),
-    args: { initial: [] as KeyValueRow[], showLabels: false },
-} satisfies Meta<{ initial: KeyValueRow[]; showLabels: boolean }>;
+    args: { initial: [] as KeyValueRow[], showLabels: false, suggest: false },
+} satisfies Meta<{ initial: KeyValueRow[]; showLabels: boolean; suggest: boolean }>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -74,5 +85,18 @@ export const WithLabels: Story = {
         await expect(canvas.getByRole('textbox', { name: 'Header name 1' })).toHaveValue(
             'Content-Type',
         );
+    },
+};
+
+export const KeySuggestions: Story = {
+    args: { suggest: true, initial: [newRow('Accept', '*/*'), newRow()] },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        const name = canvas.getByRole('combobox', { name: 'Header name 2' });
+        await userEvent.type(name, 'x-t');
+        await userEvent.click(await body.findByRole('option', { name: 'X-Tenant' }));
+        await expect(name).toHaveValue('X-Tenant');
+        await waitFor(() => expect(body.queryByRole('listbox')).not.toBeInTheDocument());
     },
 };
