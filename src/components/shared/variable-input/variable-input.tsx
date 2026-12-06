@@ -55,9 +55,11 @@ export function VariableInput({
                     const edit = insertVariableName(value, token, next);
                     onValueChange(edit.value);
                     setCaret(edit.caret);
-                    requestAnimationFrame(() =>
-                        input.current?.setSelectionRange(edit.caret, edit.caret),
-                    );
+                    requestAnimationFrame(() => {
+                        if (input.current?.value === edit.value) {
+                            input.current.setSelectionRange(edit.caret, edit.caret);
+                        }
+                    });
                     return;
                 }
                 if (input.current) {

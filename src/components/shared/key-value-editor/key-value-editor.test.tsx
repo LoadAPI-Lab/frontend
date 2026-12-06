@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { KeyValueRow } from '@/lib/request-draft';
 
@@ -25,6 +25,10 @@ function Headers() {
 const optionNames = () => screen.queryAllByRole('option').map((option) => option.textContent);
 
 describe('KeyValueEditor', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
     it('closes {{ in values that take variables', async () => {
         const user = userEvent.setup();
         render(<Headers />);
@@ -44,10 +48,19 @@ describe('KeyValueEditor', () => {
         expect(optionNames()).toEqual(['token', 'taskId', '$uuid']);
         await user.keyboard('t');
         expect(optionNames()).toEqual(['token', 'taskId']);
+        const frames: FrameRequestCallback[] = [];
+        vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+            frames.push(callback);
+            return frames.length;
+        });
         await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
         expect(value).toHaveValue('Bearer {{taskId}}');
         expect(optionNames()).toEqual([]);
-        await user.keyboard('/x');
+        await user.keyboard('/');
+        for (const frame of frames.splice(0)) {
+            frame(performance.now());
+        }
+        await user.keyboard('x');
         expect(value).toHaveValue('Bearer {{taskId}}/x');
     });
 
