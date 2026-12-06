@@ -404,6 +404,8 @@ export function RunDetail({ runId, listItems, className }: RunDetailProps) {
                     <StatusCodesCard
                         codes={summary.totals.codes}
                         networkErrors={summary.totals.networkErrors}
+                        samples={summary.totals.samples}
+                        errorSamples={summary.totals.errorSamples}
                         target={single?.target}
                     />
                 </div>

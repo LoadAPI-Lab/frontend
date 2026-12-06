@@ -765,6 +765,19 @@
                 "response": "Response",
                 "count": "Count",
                 "share": "Share of all responses"
+            },
+            "sample": {
+                "caption": "First response with this status",
+                "errorCaption": "First error of this kind",
+                "statusLine": "HTTP {{status}}",
+                "headers": "Response headers",
+                "body": "Response body",
+                "emptyBody": "Empty body.",
+                "binary": "Binary body, not shown.",
+                "truncated": "Only the first 2 KB was kept.",
+                "showMore_one": "Show full body · {{formatted}} character",
+                "showMore_other": "Show full body · {{formatted}} characters",
+                "showLess": "Collapse body"
             }
         },
         "charts": {

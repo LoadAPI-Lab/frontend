@@ -284,7 +284,14 @@ export const TestRunsGetResponse = zod.object({
   "p99Ms": zod.number().describe('99th percentile in ms')
 }).optional().describe('Time from the actual send moment, only successful responses, absent without them'),
   "statusCodes": zod.record(zod.string(), zod.int().min(testRunsGetResponseResultOneTargetsItemStatusCodesMinOne).max(testRunsGetResponseResultOneTargetsItemStatusCodesMaxOne)).optional().describe('HTTP responses by status code, absent without responses'),
-  "errors": zod.record(zod.string(), zod.int().min(testRunsGetResponseResultOneTargetsItemErrorsMinOne).max(testRunsGetResponseResultOneTargetsItemErrorsMaxOne)).optional().describe('Network errors without an HTTP response by kind, absent without them')
+  "errors": zod.record(zod.string(), zod.int().min(testRunsGetResponseResultOneTargetsItemErrorsMinOne).max(testRunsGetResponseResultOneTargetsItemErrorsMaxOne)).optional().describe('Network errors without an HTTP response by kind, absent without them'),
+  "samples": zod.record(zod.string(), zod.object({
+  "headers": zod.record(zod.string(), zod.string()).optional().describe('Allowlisted response headers, lower-case names'),
+  "body": zod.string().optional().describe('First 2 KB of the body as text, absent when empty or binary'),
+  "truncated": zod.boolean().optional().describe('True when the body was cut at 2 KB'),
+  "binary": zod.boolean().optional().describe('True when the body is not UTF-8 text')
+}).describe('First response received with this status code, request secrets masked as ***')).optional().describe('Sample response per status code, absent without responses'),
+  "errorSamples": zod.record(zod.string(), zod.string()).optional().describe('Sample error message per network error kind, absent without them')
 })).describe('Metrics per tested request')
 }).describe('Load test result'),zod.object({
   "summary": zod.object({

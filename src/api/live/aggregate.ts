@@ -1,6 +1,7 @@
 import {
     type NetworkError,
     networkErrorSchema,
+    type ResponseSample,
     type RouteSnapshot,
     type Snapshot,
 } from './schemas';
@@ -56,6 +57,8 @@ export interface RunningTotals {
     statuses: StatusBreakdown;
     codes: Record<string, number>;
     networkErrors: Record<NetworkError, number>;
+    samples: Record<string, ResponseSample>;
+    errorSamples: Partial<Record<NetworkError, string>>;
 }
 
 export const NETWORK_ERRORS = networkErrorSchema.options;
@@ -71,7 +74,13 @@ const emptyNetworkErrors = (): Record<NetworkError, number> => ({
 
 export type RouteCounts = Pick<
     RouteSnapshot,
-    'successCount' | 'errorCount' | 'lateCount' | 'statusCodes' | 'errors'
+    | 'successCount'
+    | 'errorCount'
+    | 'lateCount'
+    | 'statusCodes'
+    | 'errors'
+    | 'samples'
+    | 'errorSamples'
 >;
 
 export function runningTotals(snapshots: readonly Snapshot[]): RunningTotals {
@@ -82,6 +91,8 @@ export function routeTotals(routes: readonly RouteCounts[]): RunningTotals {
     const statuses = emptyBreakdown();
     const networkErrors = emptyNetworkErrors();
     const codes: Record<string, number> = {};
+    const samples: Record<string, ResponseSample> = {};
+    const errorSamples: Partial<Record<NetworkError, string>> = {};
     let requests = 0;
     let errors = 0;
     let late = 0;
@@ -93,8 +104,15 @@ export function routeTotals(routes: readonly RouteCounts[]): RunningTotals {
         for (const [code, count] of Object.entries(route.statusCodes ?? {})) {
             codes[code] = (codes[code] ?? 0) + count;
         }
+        for (const [code, sample] of Object.entries(route.samples ?? {})) {
+            samples[code] ??= sample;
+        }
         for (const kind of NETWORK_ERRORS) {
             networkErrors[kind] += route.errors?.[kind] ?? 0;
+            const message = route.errorSamples?.[kind];
+            if (message !== undefined) {
+                errorSamples[kind] ??= message;
+            }
         }
         const grouped = groupStatusCodes(route);
         for (const key of STATUS_KEYS) {
@@ -110,6 +128,8 @@ export function routeTotals(routes: readonly RouteCounts[]): RunningTotals {
         statuses,
         codes,
         networkErrors,
+        samples,
+        errorSamples,
     };
 }
 

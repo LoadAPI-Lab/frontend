@@ -30,4 +30,19 @@ describe('snapshotSchema', () => {
         const parsed = snapshotSchema.parse(snapshot({ tls: 2, other: 1, timeout: 3 }));
         expect(parsed.targets[0]?.errors).toEqual({ other: 3, timeout: 3 });
     });
+
+    it('reads response samples and files unknown error kinds under other', () => {
+        const parsed = snapshotSchema.parse({
+            ...snapshot({ tls: 1 }),
+            targets: [
+                {
+                    ...snapshot({ tls: 1 }).targets[0],
+                    samples: { '404': { headers: { 'content-type': 'text/plain' }, body: 'nope' } },
+                    errorSamples: { tls: 'tls: handshake failure' },
+                },
+            ],
+        });
+        expect(parsed.targets[0]?.samples?.['404']?.body).toBe('nope');
+        expect(parsed.targets[0]?.errorSamples).toEqual({ other: 'tls: handshake failure' });
+    });
 });
