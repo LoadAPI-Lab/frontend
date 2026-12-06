@@ -90,7 +90,7 @@ function fillPath(url: string, values: Record<string, string>): string {
     return filled + rest;
 }
 
-function appendQuery(url: string, pairs: [string, string][]): string {
+export function appendQuery(url: string, pairs: [string, string][]): string {
     if (pairs.length === 0) {
         return url;
     }
@@ -122,23 +122,38 @@ function setHeader(headers: Record<string, string>, name: string, value: string)
     headers[name] = value;
 }
 
+export interface AuthEntry {
+    location: ApiKeyLocation;
+    name: string;
+    value: string;
+}
+
+export function authEntry(auth: AuthConfig): AuthEntry | null {
+    if (auth.kind === 'bearer' && auth.token.trim() !== '') {
+        return { location: 'header', name: 'Authorization', value: `Bearer ${auth.token.trim()}` };
+    }
+    if (auth.kind === 'basic' && (auth.username !== '' || auth.password !== '')) {
+        return {
+            location: 'header',
+            name: 'Authorization',
+            value: `Basic ${base64(`${auth.username}:${auth.password}`)}`,
+        };
+    }
+    if (auth.kind === 'apiKey' && auth.name.trim() !== '') {
+        return { location: auth.location, name: auth.name.trim(), value: auth.value };
+    }
+    return null;
+}
+
 export function buildRequest(route: RequestRoute, draft: RequestDraft): BuiltRequest {
     const headers: Record<string, string> = Object.fromEntries(filled(draft.headers));
     const query = filled(draft.query);
-    const { auth } = draft;
+    const entry = authEntry(draft.auth);
 
-    if (auth.kind === 'bearer' && auth.token.trim() !== '') {
-        setHeader(headers, 'Authorization', `Bearer ${auth.token.trim()}`);
-    }
-    if (auth.kind === 'basic' && (auth.username !== '' || auth.password !== '')) {
-        setHeader(headers, 'Authorization', `Basic ${base64(`${auth.username}:${auth.password}`)}`);
-    }
-    if (auth.kind === 'apiKey' && auth.name.trim() !== '') {
-        if (auth.location === 'header') {
-            setHeader(headers, auth.name.trim(), auth.value);
-        } else {
-            query.push([auth.name.trim(), auth.value]);
-        }
+    if (entry?.location === 'header') {
+        setHeader(headers, entry.name, entry.value);
+    } else if (entry) {
+        query.push([entry.name, entry.value]);
     }
 
     const url = appendQuery(fillPath(route.url, draft.pathParams), query);
