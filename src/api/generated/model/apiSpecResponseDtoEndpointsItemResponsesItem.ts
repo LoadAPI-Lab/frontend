@@ -5,10 +5,13 @@
  * LoadAPI control plane
  * OpenAPI spec version: 0.1.0
  */
+import type { ApiSpecResponseDtoEndpointsItemResponsesItemFieldsItem } from './apiSpecResponseDtoEndpointsItemResponsesItemFieldsItem';
 
 export type ApiSpecResponseDtoEndpointsItemResponsesItem = {
   /** Status code or "default" */
   status: string;
   /** Response description */
   description: string;
+  /** Leaf fields of a 2xx JSON response body, present when there is at least one */
+  fields?: ApiSpecResponseDtoEndpointsItemResponsesItemFieldsItem[];
 };

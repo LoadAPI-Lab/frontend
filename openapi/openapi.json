@@ -5082,6 +5082,38 @@
                                             "description": {
                                                 "type": "string",
                                                 "description": "Response description"
+                                            },
+                                            "fields": {
+                                                "description": "Leaf fields of a 2xx JSON response body, present when there is at least one",
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "path": {
+                                                            "type": "string",
+                                                            "description": "Field path: property names joined with dots, array items as index 0"
+                                                        },
+                                                        "type": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "string",
+                                                                "integer",
+                                                                "number",
+                                                                "boolean"
+                                                            ],
+                                                            "description": "Primitive type of the field"
+                                                        },
+                                                        "format": {
+                                                            "description": "Schema format, e.g. uuid, email, date-time",
+                                                            "type": "string"
+                                                        },
+                                                        "required": {
+                                                            "type": "boolean",
+                                                            "description": "Whether the parent object lists the field as required"
+                                                        }
+                                                    },
+                                                    "required": ["path", "type", "required"]
+                                                }
                                             }
                                         },
                                         "required": ["status", "description"]
@@ -5444,6 +5476,38 @@
                                             "description": {
                                                 "type": "string",
                                                 "description": "Response description"
+                                            },
+                                            "fields": {
+                                                "description": "Leaf fields of a 2xx JSON response body, present when there is at least one",
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "path": {
+                                                            "type": "string",
+                                                            "description": "Field path: property names joined with dots, array items as index 0"
+                                                        },
+                                                        "type": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "string",
+                                                                "integer",
+                                                                "number",
+                                                                "boolean"
+                                                            ],
+                                                            "description": "Primitive type of the field"
+                                                        },
+                                                        "format": {
+                                                            "description": "Schema format, e.g. uuid, email, date-time",
+                                                            "type": "string"
+                                                        },
+                                                        "required": {
+                                                            "type": "boolean",
+                                                            "description": "Whether the parent object lists the field as required"
+                                                        }
+                                                    },
+                                                    "required": ["path", "type", "required"]
+                                                }
                                             }
                                         },
                                         "required": ["status", "description"]
