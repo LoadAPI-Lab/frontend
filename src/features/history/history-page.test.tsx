@@ -8,14 +8,13 @@ import {
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { server } from '@/mocks/server';
 
 import { type HistoryFilters, HistoryPage } from './history-page';
 
-const today = new Date();
-const at = (hoursAgo: number) => new Date(today.getTime() - hoursAgo * 3_600_000).toISOString();
+const at = (hoursAgo: number) => new Date(Date.now() - hoursAgo * 3_600_000).toISOString();
 
 const url = 'http://testserver:8080/fixed';
 
@@ -136,7 +135,10 @@ const runLinks = () =>
     within(screen.getByRole('navigation', { name: 'Test runs' })).queryAllByRole('link');
 
 describe('HistoryPage', () => {
+    afterEach(() => vi.useRealTimers());
+
     it('lists runs by day and shows the selected run against the previous one', async () => {
+        vi.setSystemTime(new Date(2026, 11, 6, 12));
         serve([listItem('run-new', 0, 120), listItem('run-old', 0.5, 130)]);
         renderPage('run-new', vi.fn<(id: string) => void>(), { grouped: false });
 

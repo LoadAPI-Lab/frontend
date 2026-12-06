@@ -1,3 +1,4 @@
+import { autocompletion, type CompletionContext } from '@codemirror/autocomplete';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { json } from '@codemirror/lang-json';
 import { syntaxTree } from '@codemirror/language';
@@ -24,7 +25,14 @@ import {
 
 import { codeTheme } from '@/components/shared/code-editor/theme';
 import { isInsideString, TEXT_GENERATORS, type BodyIssue } from '@/lib/json-body';
-import { findPlaceholders, GENERATORS, type Generator, generatorToken } from '@/lib/placeholders';
+import {
+    findPlaceholders,
+    generatorNames,
+    GENERATORS,
+    type Generator,
+    generatorToken,
+} from '@/lib/placeholders';
+import { braceEdit, matchVariables, variableTokenAt } from '@/lib/variable-braces';
 
 const pill = Decoration.mark({
     class: 'bg-accent text-accent-fg! [&_*]:text-accent-fg! rounded-[4px] px-1.25 font-semibold',
@@ -118,10 +126,86 @@ const issueField = StateField.define<DecorationSet>({
     provide: (field) => EditorView.decorations.from(field),
 });
 
+const variableBraces = EditorView.inputHandler.of((view, from, to, text) => {
+    if (text !== '{' && text !== '}') {
+        return false;
+    }
+    const edit = braceEdit(view.state.doc.toString(), from, to, text);
+    if (!edit) {
+        return false;
+    }
+    view.dispatch({
+        changes: edit.insert ? { from: edit.from, to: edit.to, insert: edit.insert } : [],
+        selection: { anchor: edit.caret },
+        scrollIntoView: true,
+        userEvent: 'input.type',
+    });
+    return true;
+});
+
+const completionTheme = EditorView.theme({
+    '.cm-tooltip.cm-tooltip-autocomplete': {
+        backgroundColor: 'var(--color-surface-raised)',
+        border: '1px solid var(--color-border-strong)',
+        borderRadius: 'var(--radius-lg)',
+        padding: '4px',
+        boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.4)',
+    },
+    '.cm-tooltip.cm-tooltip-autocomplete > ul': {
+        fontFamily: 'var(--font-mono)',
+        fontSize: 'var(--text-md)',
+        maxHeight: '18rem',
+    },
+    '.cm-tooltip.cm-tooltip-autocomplete > ul > li': {
+        color: 'var(--color-fg)',
+        borderRadius: '6px',
+        padding: '6px 8px',
+    },
+    '.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]': {
+        backgroundColor: 'var(--color-surface-2)',
+        color: 'var(--color-fg)',
+    },
+    '.cm-completionIcon': { display: 'none' },
+});
+
+export function variableCompletions(getVariables: () => readonly string[]) {
+    return (context: CompletionContext) => {
+        const token = variableTokenAt(context.state.doc.toString(), context.pos);
+        if (!token) {
+            return null;
+        }
+        const names = matchVariables([...getVariables(), ...generatorNames], token.query);
+        if (names.length === 0) {
+            return null;
+        }
+        return {
+            from: token.from,
+            filter: false,
+            options: names.map((name) => ({
+                label: name,
+                apply: (view: EditorView) => {
+                    const current =
+                        variableTokenAt(
+                            view.state.doc.toString(),
+                            view.state.selection.main.head,
+                        ) ?? token;
+                    const insert = current.closed ? name : `${name}}}`;
+                    view.dispatch({
+                        changes: { from: current.from, to: current.to, insert },
+                        selection: { anchor: current.from + name.length + 2 },
+                        userEvent: 'input.complete',
+                    });
+                },
+            })),
+        };
+    };
+}
+
 export interface EditorOptions {
     label: string;
     emptyText: string;
     describedBy?: string;
+    getVariables?: () => readonly string[];
     onDocChange: (text: string) => void;
 }
 
@@ -129,6 +213,7 @@ export function editorExtensions({
     label,
     emptyText,
     describedBy,
+    getVariables = () => [],
     onDocChange,
 }: EditorOptions): Extension[] {
     return [
@@ -140,6 +225,9 @@ export function editorExtensions({
         pillPlugin,
         placeholderLines,
         issueField,
+        variableBraces,
+        autocompletion({ override: [variableCompletions(getVariables)], icons: false }),
+        completionTheme,
         placeholder(emptyText),
         EditorView.contentAttributes.of({
             tabindex: '0',

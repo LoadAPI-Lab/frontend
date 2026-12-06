@@ -27,7 +27,7 @@ test('a route clicked in the sidebar becomes a step and undefined variables are 
     await expect(step).toContainText('http://testserver:8080/tasks/');
     await step.getByRole('button', { name: /^PATCH http/ }).click();
     await page
-        .getByRole('textbox', { name: 'Step 1 URL' })
+        .getByRole('combobox', { name: 'Step 1 URL' })
         .fill('http://testserver:8080/tasks/{{taskId}}');
     await expect(page.getByText('Uses {{taskId}}, but no earlier step extracts it.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Run scenario' })).toBeDisabled();

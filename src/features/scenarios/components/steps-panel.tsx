@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { PlusIcon } from '@/components/ui/icons';
+import { useSpecHeaderNames } from '@/features/collections';
 import { cn } from '@/lib/cn';
+import { headerSuggestions } from '@/lib/http-headers';
 import { parseStepSeed, STEP_SEED_MIME, type StepSeed } from '@/lib/step-seed';
 
 import { MAX_STEPS, type StepIssue } from '../scenario-checks';
@@ -20,8 +22,8 @@ export interface StepsPanelProps {
     sendBlocks: (SendBlock | null)[];
     takenNames: ReadonlySet<string>;
     onSend: (index: number) => void;
-    expandedId: string | null;
-    onExpandedChange: (id: string | null) => void;
+    openIds: ReadonlySet<string>;
+    onOpenChange: (id: string, open: boolean) => void;
     onStepsChange: (steps: StepDraft[]) => void;
     onAdd: (seed?: StepSeed) => void;
 }
@@ -35,14 +37,22 @@ export function StepsPanel({
     sendBlocks,
     takenNames,
     onSend,
-    expandedId,
-    onExpandedChange,
+    openIds,
+    onOpenChange,
     onStepsChange,
     onAdd,
 }: StepsPanelProps) {
     const { t } = useTranslation();
     const [dropping, setDropping] = useState(false);
+    const specHeaders = useSpecHeaderNames();
     const full = steps.length >= MAX_STEPS;
+    const headersBesides = (id: string) =>
+        headerSuggestions([
+            ...steps
+                .filter((other) => other.id !== id)
+                .flatMap((other) => other.headers.map((row) => row.key)),
+            ...specHeaders,
+        ]);
     const accepts = (types: readonly string[]) => !full && types.includes(STEP_SEED_MIME);
 
     return (
@@ -97,9 +107,10 @@ export function StepsPanel({
                             send={sends[step.id]}
                             sendBlock={sendBlocks[index] ?? null}
                             takenNames={takenNames}
+                            headerSuggestions={headersBesides(step.id)}
                             onSend={() => onSend(index)}
-                            expanded={expandedId === step.id}
-                            onExpandedChange={(open) => onExpandedChange(open ? step.id : null)}
+                            expanded={openIds.has(step.id)}
+                            onExpandedChange={(open) => onOpenChange(step.id, open)}
                             onChange={(next) =>
                                 onStepsChange(
                                     steps.map((other) => (other.id === step.id ? next : other)),

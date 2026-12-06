@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+z.config({ jitless: true });
+
 declare global {
     interface Window {
         __ENV__?: Record<string, string | undefined>;

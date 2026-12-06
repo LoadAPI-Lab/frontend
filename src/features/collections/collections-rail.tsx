@@ -34,7 +34,6 @@ export function CollectionsRail({ activeSpecId, onOpen }: CollectionsRailProps) 
                                 render={
                                     <button
                                         type="button"
-                                        aria-label={t('collections.openSpec', { name: spec.name })}
                                         aria-current={active ? 'true' : undefined}
                                         onClick={() => onOpen(spec.id)}
                                         className={cn(
@@ -44,7 +43,10 @@ export function CollectionsRail({ activeSpecId, onOpen }: CollectionsRailProps) 
                                                 : 'bg-surface-2 text-fg-badge hover:text-fg hover:bg-surface-input',
                                         )}
                                     >
-                                        {specInitials(spec.name)}
+                                        <span aria-hidden>{specInitials(spec.name)}</span>
+                                        <span className="sr-only">
+                                            {t('collections.openSpec', { name: spec.name })}
+                                        </span>
                                     </button>
                                 }
                             />

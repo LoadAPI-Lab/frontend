@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next';
 
 import { JsonBodyEditor } from '@/components/shared/json-body-editor';
 import { KeyValueEditor } from '@/components/shared/key-value-editor';
+import { VariableInput } from '@/components/shared/variable-input';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Tabs } from '@/components/ui/tabs';
 import { cn } from '@/lib/cn';
 import { HTTP_METHODS, isHttpMethod, methodColorClass } from '@/lib/http-method';
+import { generatorNames } from '@/lib/placeholders';
 
 import { sendsBody, type StepDraft } from '../scenario-draft';
 import type { SendBlock, StepSend } from '../use-step-sends';
@@ -32,6 +33,7 @@ export interface StepEditorProps {
     step: StepDraft;
     number: number;
     variables: readonly string[];
+    headerSuggestions: readonly string[];
     send: StepSend | undefined;
     sendBlock: SendBlock | null;
     onChange: (step: StepDraft) => void;
@@ -58,6 +60,7 @@ export function StepEditor({
     step,
     number,
     variables,
+    headerSuggestions,
     send,
     sendBlock,
     onChange,
@@ -77,6 +80,7 @@ export function StepEditor({
         activeTab = 'extract';
     }
     const change = (changes: Partial<StepDraft>) => onChange({ ...step, ...changes });
+    const suggestions = [...variables, ...generatorNames];
     const blockId = `step-send-block-${step.id}`;
     const status = send?.outcome?.kind === 'response' ? send.outcome.status : null;
 
@@ -115,9 +119,10 @@ export function StepEditor({
                         ))}
                     </Select.Popup>
                 </Select.Root>
-                <Input
+                <VariableInput
                     aria-label={t('scenarios.step.url', { number })}
                     value={step.url}
+                    variables={suggestions}
                     placeholder={t('scenarios.step.urlPlaceholder', { example: '{{taskId}}' })}
                     spellCheck={false}
                     autoComplete="off"
@@ -218,9 +223,11 @@ export function StepEditor({
                         addLabel={t('requestCard.headers.add')}
                         removeLabel={(index) => t('requestCard.headers.remove', { index })}
                         keyPlaceholder={t('requestCard.headers.namePlaceholder')}
+                        keySuggestions={headerSuggestions}
                         valuePlaceholder={t('scenarios.step.headerValuePlaceholder', {
                             example: '{{token}}',
                         })}
+                        valueVariables={suggestions}
                     />
                 </Tabs.Panel>
                 <Tabs.Panel
@@ -254,6 +261,7 @@ export function StepEditor({
                         removeLabel={(index) => t('scenarios.extract.remove', { index })}
                         keyPlaceholder={t('scenarios.extract.namePlaceholder')}
                         valuePlaceholder={t('scenarios.extract.pathPlaceholder')}
+                        showLabels
                     />
                 </Tabs.Panel>
                 {send ? (

@@ -67,7 +67,7 @@ export function ScenarioWorkspace({
     const stored = store.drafts[scenarioKey];
     const draft = stored ?? base;
     const dirty = stored !== undefined;
-    const [expandedId, setExpandedId] = useState<string | null>(null);
+    const [openIds, setOpenIds] = useState<ReadonlySet<string>>(() => new Set());
     const [nameInvalid, setNameInvalid] = useState(false);
     const [announcement, setAnnouncement] = useState('');
     const [deleting, setDeleting] = useState(false);
@@ -102,7 +102,9 @@ export function ScenarioWorkspace({
     const addStep = (seed?: StepSeed) => {
         const step = stepFromSeed(seed);
         setDraft({ ...draft, steps: [...draft.steps, step] });
-        setExpandedId(seed ? expandedId : step.id);
+        if (!seed) {
+            setOpenIds(new Set([...openIds, step.id]));
+        }
         setAnnouncement(
             t('scenarios.steps.added', {
                 number: draft.steps.length + 1,
@@ -128,8 +130,13 @@ export function ScenarioWorkspace({
 
     const save = useSaveScenario((scenario, created) => {
         setNameInvalid(false);
-        const expandedIndex = draft.steps.findIndex((step) => step.id === expandedId);
-        setExpandedId(expandedIndex === -1 ? null : savedStepId(scenario.id, expandedIndex));
+        setOpenIds(
+            new Set(
+                draft.steps.flatMap((step, index) =>
+                    openIds.has(step.id) ? [savedStepId(scenario.id, index)] : [],
+                ),
+            ),
+        );
         stepSends.rename(
             new Map(draft.steps.map((step, index) => [step.id, savedStepId(scenario.id, index)])),
         );
@@ -195,7 +202,7 @@ export function ScenarioWorkspace({
                 onStop={run.stop}
                 onDiscard={() => {
                     dropDraft(scenarioKey);
-                    setExpandedId(null);
+                    setOpenIds(new Set());
                 }}
                 onDelete={() => setDeleting(true)}
             />
@@ -214,8 +221,16 @@ export function ScenarioWorkspace({
                             stepSends.send(step, valuesBefore[index] ?? {});
                         }
                     }}
-                    expandedId={expandedId}
-                    onExpandedChange={setExpandedId}
+                    openIds={openIds}
+                    onOpenChange={(id, open) => {
+                        const next = new Set(openIds);
+                        if (open) {
+                            next.add(id);
+                        } else {
+                            next.delete(id);
+                        }
+                        setOpenIds(next);
+                    }}
                     onStepsChange={(steps) => setDraft({ ...draft, steps })}
                     onAdd={addStep}
                 />

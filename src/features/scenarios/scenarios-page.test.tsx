@@ -99,7 +99,7 @@ describe('ScenariosPage', () => {
         expect(
             screen.getByText('Enter a full URL starting with http:// or https://.'),
         ).toBeVisible();
-        await user.click(screen.getByRole('textbox', { name: 'Step 1 URL' }));
+        await user.click(screen.getByRole('combobox', { name: 'Step 1 URL' }));
         await user.paste('http://testserver:8080/tasks/{{taskId}}');
 
         expect(screen.getByText('Uses {{taskId}}, but no earlier step extracts it.')).toBeVisible();
@@ -190,7 +190,7 @@ describe('ScenariosPage', () => {
         const { user } = renderPage();
         await screen.findByRole('textbox', { name: 'Scenario name' });
         await user.click(within(stepAt(2)).getByRole('button', { name: /^GET/ }));
-        expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+        expect(within(stepAt(2)).getByRole('button', { name: 'Send' })).toBeDisabled();
         expect(
             screen.getByText(
                 'Needs {{taskId}}, {{token}} from earlier responses. Send from step 01 first.',
@@ -198,22 +198,53 @@ describe('ScenariosPage', () => {
         ).toBeVisible();
 
         await user.click(within(stepAt(0)).getByRole('button', { name: /^POST/ }));
-        await user.click(screen.getByRole('button', { name: 'Send' }));
+        await user.click(within(stepAt(0)).getByRole('button', { name: 'Send' }));
         const response = await screen.findByRole('region', { name: 'Step 1 response' });
         expect(await within(response).findByText('200 OK')).toBeVisible();
         expect(within(response).getByText('token')).toBeVisible();
 
         await user.click(within(response).getByRole('button', { name: /^expiresIn/ }));
         expect(within(response).getByText('expiresIn', { selector: '.bg-accent' })).toBeVisible();
-        await user.click(screen.getByRole('tab', { name: /^Extract/ }));
-        expect(screen.getByRole('textbox', { name: 'Variable 2' })).toHaveValue('expiresIn');
+        await user.click(within(stepAt(0)).getByRole('tab', { name: /^Extract/ }));
+        expect(
+            screen.getByText('Variable name', { selector: '[aria-hidden] > span' }),
+        ).toBeVisible();
+        expect(screen.getByRole('textbox', { name: 'Variable name 2' })).toHaveValue('expiresIn');
+        await user.click(within(stepAt(0)).getByRole('button', { name: 'Add rule' }));
+        expect(screen.getByRole('textbox', { name: 'Variable name 3' })).toHaveValue('');
 
         await user.click(within(stepAt(1)).getByRole('button', { name: /^POST/ }));
-        await user.click(screen.getByRole('button', { name: 'Send' }));
+        await user.click(within(stepAt(1)).getByRole('button', { name: 'Send' }));
         const second = await screen.findByRole('region', { name: 'Step 2 response' });
         expect(await within(second).findByText('taskId', { selector: '.bg-accent' })).toBeVisible();
 
-        await user.click(within(stepAt(2)).getByRole('button', { name: /^GET/ }));
-        expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled();
+        expect(within(stepAt(2)).getByRole('button', { name: 'Send' })).toBeEnabled();
+    });
+
+    it('opens a collapsed step from anywhere on its card and keeps others open', async () => {
+        const { user } = renderPage();
+        await screen.findByRole('textbox', { name: 'Scenario name' });
+        const toggle = (index: number) =>
+            within(stepAt(index)).getByRole('button', { name: /^(POST|GET|DELETE)/ });
+
+        await user.click(toggle(0));
+        await user.clear(screen.getByRole('combobox', { name: 'Step 1 URL' }));
+        await user.click(toggle(0));
+        expect(toggle(0)).toHaveAttribute('aria-expanded', 'false');
+
+        await user.click(
+            within(stepAt(0)).getByText('Enter a full URL starting with http:// or https://.'),
+        );
+        expect(toggle(0)).toHaveAttribute('aria-expanded', 'true');
+
+        await user.click(within(stepAt(1)).getByText(/task-/));
+        expect(toggle(1)).toHaveAttribute('aria-expanded', 'true');
+        expect(toggle(0)).toHaveAttribute('aria-expanded', 'true');
+
+        await user.click(within(stepAt(2)).getByRole('button', { name: 'Step 3 actions' }));
+        expect(toggle(2)).toHaveAttribute('aria-expanded', 'false');
+        await user.click(await screen.findByRole('menuitem', { name: 'Duplicate' }));
+        expect(toggle(2)).toHaveAttribute('aria-expanded', 'false');
+        expect(steps()).toHaveLength(5);
     });
 });

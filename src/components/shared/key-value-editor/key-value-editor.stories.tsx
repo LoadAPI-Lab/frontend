@@ -1,12 +1,21 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { headerSuggestions } from '@/lib/http-headers';
 import { type KeyValueRow, newRow } from '@/lib/request-draft';
 
 import { KeyValueEditor } from './key-value-editor';
 
-function Controlled({ initial }: { initial: KeyValueRow[] }) {
+function Controlled({
+    initial,
+    showLabels,
+    suggest,
+}: {
+    initial: KeyValueRow[];
+    showLabels?: boolean;
+    suggest?: boolean;
+}) {
     const [rows, setRows] = useState(initial);
     return (
         <div className="w-[480px]">
@@ -19,6 +28,8 @@ function Controlled({ initial }: { initial: KeyValueRow[] }) {
                 removeLabel={(index) => `Remove header ${index}`}
                 keyPlaceholder="Name"
                 valuePlaceholder="Value"
+                showLabels={showLabels}
+                keySuggestions={suggest ? headerSuggestions(['X-Tenant']) : undefined}
             />
         </div>
     );
@@ -26,9 +37,15 @@ function Controlled({ initial }: { initial: KeyValueRow[] }) {
 
 const meta = {
     title: 'shared/KeyValueEditor',
-    render: (args) => <Controlled initial={args.initial} />,
-    args: { initial: [] as KeyValueRow[] },
-} satisfies Meta<{ initial: KeyValueRow[] }>;
+    render: (args) => (
+        <Controlled
+            initial={args.initial}
+            showLabels={args.showLabels}
+            suggest={args.suggest}
+        />
+    ),
+    args: { initial: [] as KeyValueRow[], showLabels: false, suggest: false },
+} satisfies Meta<{ initial: KeyValueRow[]; showLabels: boolean; suggest: boolean }>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -54,5 +71,32 @@ export const AddAndRemove: Story = {
         await expect(canvas.getByRole('textbox', { name: 'Header name 1' })).toHaveValue('X-Trace');
         await userEvent.click(canvas.getByRole('button', { name: 'Remove header 1' }));
         await expect(canvas.queryByRole('textbox', { name: 'Header name 1' })).toBeNull();
+    },
+};
+
+export const WithLabels: Story = {
+    args: {
+        showLabels: true,
+        initial: [newRow('Content-Type', 'application/json'), newRow('Accept', '*/*')],
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(canvas.getByText('Header name')).toBeVisible();
+        await expect(canvas.getByRole('textbox', { name: 'Header name 1' })).toHaveValue(
+            'Content-Type',
+        );
+    },
+};
+
+export const KeySuggestions: Story = {
+    args: { suggest: true, initial: [newRow('Accept', '*/*'), newRow()] },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        const name = canvas.getByRole('combobox', { name: 'Header name 2' });
+        await userEvent.type(name, 'x-t');
+        await userEvent.click(await body.findByRole('option', { name: 'X-Tenant' }));
+        await expect(name).toHaveValue('X-Tenant');
+        await waitFor(() => expect(body.queryByRole('listbox')).not.toBeInTheDocument());
     },
 };
