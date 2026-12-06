@@ -39,13 +39,28 @@ export function placeSearch(place?: RunPlace): PlaceSearch {
     return isScratchPlace(place) ? { scratch: 1 } : { spec: place.spec, endpoint: place.endpoint };
 }
 
-function read(): Memory {
+let cached: { raw: string | null; memory: Memory } | null = null;
+
+function parse(raw: string | null): Memory {
     try {
-        const parsed = memorySchema.safeParse(JSON.parse(sessionStorage.getItem(KEY) ?? '{}'));
+        const parsed = memorySchema.safeParse(JSON.parse(raw ?? '{}'));
         return parsed.success ? parsed.data : { byEndpoint: {}, places: {} };
     } catch {
         return { byEndpoint: {}, places: {} };
     }
+}
+
+function read(): Memory {
+    let raw: string | null = null;
+    try {
+        raw = sessionStorage.getItem(KEY);
+    } catch {
+        return { byEndpoint: {}, places: {} };
+    }
+    if (cached?.raw !== raw) {
+        cached = { raw, memory: parse(raw) };
+    }
+    return cached.memory;
 }
 
 function write(memory: Memory) {
