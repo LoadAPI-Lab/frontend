@@ -150,7 +150,7 @@ describe('HistoryPage', () => {
 
         expect(await screen.findByRole('heading', { name: '/fixed', level: 2 })).toBeVisible();
         expect(await screen.findByText('▲ 1.5%')).toBeVisible();
-        expect(screen.getAllByText('▼ 10ms')).toHaveLength(2);
+        expect(screen.getAllByText('▼ 10ms')).toHaveLength(3);
         expect(screen.getByText('= 0ms')).toBeVisible();
         expect(screen.getByText('▲ 0.2pp')).toBeVisible();
 

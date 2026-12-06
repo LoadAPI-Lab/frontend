@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    p95Trend,
     chartsReplayable,
     dayGroup,
     elapsedSeconds,
@@ -83,5 +84,30 @@ describe('elapsedSeconds', () => {
     it('is zero before the run has started or with clock skew', () => {
         expect(elapsedSeconds(undefined, startMs)).toBe(0);
         expect(elapsedSeconds(start, startMs - 5000)).toBe(0);
+    });
+});
+
+describe('p95Trend', () => {
+    it('lists p95 oldest first with the change against the previous run', () => {
+        expect(p95Trend([{ p95Ms: 3 }, { p95Ms: 6 }, { p95Ms: 9 }, { p95Ms: 15 }])).toEqual({
+            values: [15, 9, 6, 3],
+            from: 15,
+            to: 3,
+            delta: -3,
+        });
+    });
+
+    it('skips runs without a p95', () => {
+        expect(p95Trend([{ p95Ms: 4 }, {}, { p95Ms: 2 }])).toEqual({
+            values: [2, 4],
+            from: 2,
+            to: 4,
+            delta: null,
+        });
+    });
+
+    it('needs two runs with a p95', () => {
+        expect(p95Trend([{ p95Ms: 4 }, {}])).toBeNull();
+        expect(p95Trend([])).toBeNull();
     });
 });

@@ -4,6 +4,7 @@ export interface SparklineProps {
     values: readonly (number | null | undefined)[];
     width?: number;
     height?: number;
+    label?: string;
     className?: string;
 }
 
@@ -31,11 +32,11 @@ export function sparklinePoints(
         .join(' ');
 }
 
-export function Sparkline({ values, width = 96, height = 20, className }: SparklineProps) {
+export function Sparkline({ values, width = 96, height = 20, label, className }: SparklineProps) {
     const points = sparklinePoints(values, width, height);
     return (
         <svg
-            aria-hidden
+            {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
             width={width}
             height={height}
             viewBox={`0 0 ${width} ${height}`}

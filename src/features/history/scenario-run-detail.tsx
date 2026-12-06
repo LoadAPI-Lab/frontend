@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { getTestRunsGetQueryOptions } from '@/api/generated/endpoints/test-runs/test-runs';
 import type { TestRunResponseDto } from '@/api/generated/model';
 import { StatCard, StatList } from '@/components/shared/stat-card';
+import { StatusLabel } from '@/components/shared/status-label';
 import { StepTimeline, type StepTimelineStep } from '@/components/shared/step-timeline';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -17,7 +18,7 @@ import { formatNumber } from '@/lib/format';
 import type { RunListItem } from './history-api';
 import { formatRunDateTime, runHost, runPath, shortRunId } from './history-format';
 import { StopRunButton } from './run-in-progress';
-import { STATUS_TEXT } from './run-status';
+import { STATUS_TONE } from './run-status';
 import {
     firstStepWith,
     sameScenarioRuns,
@@ -125,13 +126,14 @@ export function ScenarioRunDetail({ run, config, listItems, className }: Scenari
                         >
                             {name}
                         </h2>
-                        <Badge variant="scenario">{t('history.types.scenario')}</Badge>
-                        <Badge
-                            variant="outline"
-                            className={cn('font-sans font-semibold', STATUS_TEXT[run.status])}
+                        <Badge variant="neutral">{t('history.types.scenario')}</Badge>
+                        <StatusLabel
+                            tone={STATUS_TONE[run.status]}
+                            pulse={run.status === 'RUNNING'}
+                            className="text-sm"
                         >
                             {t(`runStatus.${run.status}`)}
-                        </Badge>
+                        </StatusLabel>
                     </div>
                     <p className="text-fg-muted font-mono text-sm">
                         {[

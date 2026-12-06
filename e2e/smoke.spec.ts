@@ -476,7 +476,7 @@ test('a finished run shows up in History with its results', async ({ page }) => 
     await expect(page.getByRole('heading', { name: '/fixed', level: 2 })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Re-run test' })).toBeVisible();
     await expect(page.getByText('Avg RPS')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Expand sidebar' })).toBeVisible();
+    await expect(page.getByRole('complementary', { name: 'Collections' })).toHaveCount(0);
 
     await page.getByRole('link', { name: 'Open charts' }).click();
     await expect(page).toHaveURL(/\/tests\?.*run=/);
