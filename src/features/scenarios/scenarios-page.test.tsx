@@ -104,7 +104,7 @@ describe('ScenariosPage', () => {
 
         expect(screen.getByText('Uses {{taskId}}, but no earlier step extracts it.')).toBeVisible();
         expect(runButton()).toBeDisabled();
-        expect(screen.getByText('Fix 1 problem in the steps to run or save.')).toBeVisible();
+        expect(screen.getByText('Fix 1 problem to run or save.')).toBeVisible();
         expect(screen.getByText('used before any step extracts it')).toBeInTheDocument();
     });
 
@@ -164,6 +164,42 @@ describe('ScenariosPage', () => {
         expect(within(lastRun).getAllByRole('listitem')).toHaveLength(4);
         expect(within(lastRun).getAllByText('201')).toHaveLength(2);
         expect(within(lastRun).getByText('204')).toBeInTheDocument();
+    });
+
+    it('saves scenario auth and sends it with the run', async () => {
+        const bodies: { method: string; body: unknown }[] = [];
+        const record = async ({ request }: { request: Request }) => {
+            bodies.push({ method: request.method, body: await request.clone().json() });
+        };
+        server.use(http.put('*/v1/scenarios/:id', record), http.post('*/v1/test-runs', record));
+        const { user } = renderPage();
+        await screen.findByRole('textbox', { name: 'Scenario name' });
+        const auth = screen.getByRole('region', { name: 'Auth' });
+
+        await user.click(within(auth).getByText('Bearer token'));
+        expect(within(auth).getByText('Enter a token, or switch auth to None.')).toBeVisible();
+        expect(runButton()).toBeDisabled();
+        expect(screen.getByText('Unsaved changes')).toBeInTheDocument();
+
+        await user.click(within(auth).getByLabelText('Token'));
+        await user.paste('{{token}}');
+        expect(runButton()).toBeEnabled();
+
+        await user.click(screen.getByRole('button', { name: 'Save' }));
+        await vi.waitFor(() =>
+            expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument(),
+        );
+        await user.click(runButton());
+
+        const withAuth = expect.objectContaining({
+            config: expect.objectContaining({ auth: { kind: 'bearer', token: '{{token}}' } }),
+        });
+        await vi.waitFor(() =>
+            expect(bodies).toEqual([
+                { method: 'PUT', body: withAuth },
+                { method: 'POST', body: withAuth },
+            ]),
+        );
     });
 
     it('saves a new scenario and opens it', async () => {

@@ -1,5 +1,6 @@
 import { validateJsonBody } from '@/lib/json-body';
 import { findPlaceholders } from '@/lib/placeholders';
+import type { AuthConfig } from '@/lib/request-draft';
 import { unresolvedPathParam } from '@/lib/target-url';
 
 import { type ScenarioDraft, sendsBody, type StepDraft } from './scenario-draft';
@@ -7,6 +8,7 @@ import { type ScenarioDraft, sendsBody, type StepDraft } from './scenario-draft'
 export const MAX_STEPS = 50;
 export const MAX_NAME_LENGTH = 255;
 const VARIABLE_NAME_RE = /^\w+$/;
+const AUTH_NAME_RE = /^[\w!#$%&'*+.^`|~-]+$/;
 
 export type StepIssue =
     | { kind: 'noUrl' }
@@ -17,13 +19,24 @@ export type StepIssue =
     | { kind: 'extractName'; name: string }
     | { kind: 'extractPath'; name: string };
 
-export type ScenarioIssue = { kind: 'noSteps' } | { kind: 'tooManySteps' } | { kind: 'noName' };
+export type AuthIssue =
+    | { kind: 'authToken' }
+    | { kind: 'authKeyName' }
+    | { kind: 'authVariable'; name: string }
+    | { kind: 'authGenerator'; name: string };
+
+export type ScenarioIssue =
+    | { kind: 'noSteps' }
+    | { kind: 'tooManySteps' }
+    | { kind: 'noName' }
+    | AuthIssue;
 
 export interface ScenarioVariable {
     name: string;
     step: number;
     path: string;
     usedBy: number[];
+    usedByAuth: boolean;
 }
 
 export interface ScenarioChecks {
@@ -31,6 +44,7 @@ export interface ScenarioChecks {
     scenario: ScenarioIssue[];
     variables: ScenarioVariable[];
     undefinedVariables: string[];
+    auth: AuthIssue[];
     canRun: boolean;
     canSave: boolean;
 }
@@ -43,13 +57,26 @@ function stepTexts(step: StepDraft): string[] {
     ];
 }
 
+export function authTexts(auth: AuthConfig): string[] {
+    if (auth.kind === 'bearer') {
+        return [auth.token];
+    }
+    if (auth.kind === 'basic') {
+        return [auth.username, auth.password];
+    }
+    if (auth.kind === 'apiKey') {
+        return [auth.value];
+    }
+    return [];
+}
+
 function unique(values: string[]): string[] {
     return [...new Set(values)];
 }
 
-export function usedVariables(step: StepDraft): string[] {
+export function variablesIn(texts: string[]): string[] {
     return unique(
-        stepTexts(step).flatMap((text) =>
+        texts.flatMap((text) =>
             findPlaceholders(text)
                 .filter((placeholder) => placeholder.kind === 'variable')
                 .map((placeholder) => placeholder.name),
@@ -57,15 +84,19 @@ export function usedVariables(step: StepDraft): string[] {
     );
 }
 
-function unknownGenerators(step: StepDraft): string[] {
+export const usedVariables = (step: StepDraft) => variablesIn(stepTexts(step));
+
+function unknownGeneratorsIn(texts: string[]): string[] {
     return unique(
-        stepTexts(step).flatMap((text) =>
+        texts.flatMap((text) =>
             findPlaceholders(text)
                 .filter((placeholder) => placeholder.kind === 'generator' && !placeholder.known)
                 .map((placeholder) => placeholder.name),
         ),
     );
 }
+
+const unknownGenerators = (step: StepDraft) => unknownGeneratorsIn(stepTexts(step));
 
 const extractRules = (step: StepDraft) =>
     step.extract.filter((rule) => rule.key.trim() !== '' || rule.value.trim() !== '');
@@ -120,6 +151,26 @@ function issuesOf(step: StepDraft, index: number, steps: StepDraft[], known: Set
     return issues;
 }
 
+function authIssues(auth: AuthConfig, extracted: ReadonlySet<string>): AuthIssue[] {
+    const issues: AuthIssue[] = [];
+    if (auth.kind === 'bearer' && auth.token.trim() === '') {
+        issues.push({ kind: 'authToken' });
+    }
+    if (auth.kind === 'apiKey' && !AUTH_NAME_RE.test(auth.name.trim())) {
+        issues.push({ kind: 'authKeyName' });
+    }
+    const texts = authTexts(auth);
+    for (const name of variablesIn(texts)) {
+        if (!extracted.has(name)) {
+            issues.push({ kind: 'authVariable', name });
+        }
+    }
+    for (const name of unknownGeneratorsIn(texts)) {
+        issues.push({ kind: 'authGenerator', name });
+    }
+    return issues;
+}
+
 export function checkScenario(draft: ScenarioDraft): ScenarioChecks {
     const known = new Set<string>();
     const variables: ScenarioVariable[] = [];
@@ -138,13 +189,29 @@ export function checkScenario(draft: ScenarioDraft): ScenarioChecks {
             const name = rule.key.trim();
             if (VARIABLE_NAME_RE.test(name)) {
                 known.add(name);
-                variables.push({ name, step: index + 1, path: rule.value.trim(), usedBy: [] });
+                variables.push({
+                    name,
+                    step: index + 1,
+                    path: rule.value.trim(),
+                    usedBy: [],
+                    usedByAuth: false,
+                });
             }
         }
         return issues;
     });
 
-    const scenario: ScenarioIssue[] = [];
+    const auth = authIssues(draft.auth, known);
+    for (const name of variablesIn(authTexts(draft.auth))) {
+        const source = variables.find((variable) => variable.name === name);
+        if (source) {
+            source.usedByAuth = true;
+        } else if (!undefinedVariables.includes(name)) {
+            undefinedVariables.push(name);
+        }
+    }
+
+    const scenario: ScenarioIssue[] = [...auth];
     if (draft.steps.length === 0) {
         scenario.push({ kind: 'noSteps' });
     }
@@ -162,6 +229,7 @@ export function checkScenario(draft: ScenarioDraft): ScenarioChecks {
         scenario,
         variables,
         undefinedVariables,
+        auth,
         canRun: runnable,
         canSave: runnable && named,
     };

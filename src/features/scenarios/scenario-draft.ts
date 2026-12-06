@@ -1,6 +1,6 @@
 import type { CreateScenarioDto, ScenarioResponseDto } from '@/api/generated/model';
 import type { HttpMethod } from '@/lib/http-method';
-import { type KeyValueRow, newRow } from '@/lib/request-draft';
+import { type AuthConfig, type KeyValueRow, newRow } from '@/lib/request-draft';
 import type { StepSeed } from '@/lib/step-seed';
 
 export type ScenarioConfig = CreateScenarioDto['config'];
@@ -18,7 +18,10 @@ export interface StepDraft {
 export interface ScenarioDraft {
     name: string;
     steps: StepDraft[];
+    auth: AuthConfig;
 }
+
+export const NO_AUTH: AuthConfig = { kind: 'none' };
 
 export const BODYLESS_METHODS: readonly HttpMethod[] = ['GET', 'HEAD'];
 
@@ -65,6 +68,7 @@ export function draftFromScenario(
         steps: scenario.config.steps.map((step, index) =>
             stepFromConfig(step, savedStepId(scenario.id, index)),
         ),
+        auth: scenario.config.auth ?? NO_AUTH,
     };
 }
 
@@ -91,6 +95,7 @@ function stepToConfig(step: StepDraft): ConfigStep {
 
 export const toConfig = (draft: ScenarioDraft): ScenarioConfig => ({
     steps: draft.steps.map(stepToConfig),
+    ...(draft.auth.kind === 'none' ? {} : { auth: draft.auth }),
 });
 
 export const configFingerprint = (config: ScenarioConfig) => JSON.stringify(config);
@@ -111,7 +116,7 @@ export function sameScenario(
 }
 
 export const hasContent = (draft: ScenarioDraft) =>
-    draft.name.trim() !== '' || draft.steps.length > 0;
+    draft.name.trim() !== '' || draft.steps.length > 0 || draft.auth.kind !== 'none';
 
 export function moveStep(steps: StepDraft[], from: number, to: number): StepDraft[] {
     if (to < 0 || to >= steps.length || from === to) {

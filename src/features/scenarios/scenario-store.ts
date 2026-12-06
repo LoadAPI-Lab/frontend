@@ -11,6 +11,20 @@ export const NEW_SCENARIO = 'new';
 
 const rowSchema = z.object({ id: z.string(), key: z.string(), value: z.string() });
 
+const authSchema = z
+    .discriminatedUnion('kind', [
+        z.object({ kind: z.literal('none') }),
+        z.object({ kind: z.literal('bearer'), token: z.string() }),
+        z.object({ kind: z.literal('basic'), username: z.string(), password: z.string() }),
+        z.object({
+            kind: z.literal('apiKey'),
+            name: z.string(),
+            value: z.string(),
+            location: z.enum(['header', 'query']),
+        }),
+    ])
+    .default({ kind: 'none' });
+
 const draftSchema: z.ZodType<ScenarioDraft> = z.object({
     name: z.string(),
     steps: z.array(
@@ -23,6 +37,7 @@ const draftSchema: z.ZodType<ScenarioDraft> = z.object({
             extract: z.array(rowSchema),
         }),
     ),
+    auth: authSchema,
 });
 
 const runSchema = z.object({

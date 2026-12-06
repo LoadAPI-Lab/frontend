@@ -11,9 +11,12 @@ interface MockStep {
     extract?: { name: string; path: string }[];
 }
 
+type MockAuth = z.infer<typeof authSchema>;
+
 interface MockRun {
     id: string;
     steps: MockStep[] | null;
+    auth?: MockAuth;
     scenarioId: string | null;
     method: string;
     url: string;
@@ -40,6 +43,35 @@ const targetSchema = z.object({
     body: z.string().optional(),
 });
 
+const authSchema = z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('none') }),
+    z.object({ kind: z.literal('bearer'), token: z.string() }),
+    z.object({ kind: z.literal('basic'), username: z.string(), password: z.string() }),
+    z.object({
+        kind: z.literal('apiKey'),
+        name: z.string(),
+        value: z.string(),
+        location: z.enum(['header', 'query']),
+    }),
+]);
+
+const PLACEHOLDER_ONLY_RE = /^(\s*\{\{\$?\w+\}\}\s*)+$/;
+const maskSecret = (value: string) =>
+    value === '' || PLACEHOLDER_ONLY_RE.test(value) ? value : '***';
+
+function maskAuth(auth: MockAuth): MockAuth {
+    if (auth.kind === 'bearer') {
+        return { ...auth, token: maskSecret(auth.token) };
+    }
+    if (auth.kind === 'basic') {
+        return { ...auth, password: maskSecret(auth.password) };
+    }
+    if (auth.kind === 'apiKey') {
+        return { ...auth, value: maskSecret(auth.value) };
+    }
+    return auth;
+}
+
 const startSchema = z.discriminatedUnion('type', [
     z.object({
         type: z.literal('single'),
@@ -63,6 +95,7 @@ const startSchema = z.discriminatedUnion('type', [
                     }),
                 )
                 .min(1),
+            auth: authSchema.optional(),
         }),
         scenarioId: z.string().optional(),
     }),
@@ -355,7 +388,7 @@ function runDetail(run: MockRun) {
     if (run.steps) {
         return {
             ...runBody(run),
-            config: { steps: run.steps },
+            config: { steps: run.steps, ...(run.auth ? { auth: maskAuth(run.auth) } : {}) },
             ...(status === 'RUNNING'
                 ? {}
                 : { result: mockScenarioResult(run.steps, run.stoppedAt !== null) }),
@@ -414,6 +447,7 @@ export const testRunHandlers = [
                 ? {
                       id: crypto.randomUUID(),
                       steps: start.config.steps,
+                      ...(start.config.auth ? { auth: start.config.auth } : {}),
                       scenarioId: start.scenarioId ?? null,
                       method: first?.target.method ?? 'GET',
                       url: first?.target.url ?? '',

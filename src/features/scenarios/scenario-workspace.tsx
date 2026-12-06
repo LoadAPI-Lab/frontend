@@ -5,6 +5,7 @@ import { toast } from '@/components/ui/toast';
 import { formatRelativeTime } from '@/lib/format';
 import { onStepPicked, type StepSeed } from '@/lib/step-seed';
 
+import { AuthCard } from './components/auth-card';
 import { DeleteScenarioDialog } from './components/delete-scenario-dialog';
 import { RunPanel } from './components/run-panel';
 import { ScenarioHeader } from './components/scenario-header';
@@ -15,6 +16,7 @@ import { checkScenario, extractedNames, issueCount } from './scenario-checks';
 import {
     draftFromScenario,
     hasContent,
+    NO_AUTH,
     sameScenario,
     savedStepId,
     type ScenarioDraft,
@@ -33,7 +35,7 @@ import {
 import { useScenarioRun } from './use-scenario-run';
 import { sendBlockFor, useStepSends, valuesBeforeEach } from './use-step-sends';
 
-const EMPTY_DRAFT: ScenarioDraft = { name: '', steps: [] };
+const EMPTY_DRAFT: ScenarioDraft = { name: '', steps: [], auth: NO_AUTH };
 
 export interface ScenarioWorkspaceProps {
     scenarioKey: string;
@@ -83,7 +85,14 @@ export function ScenarioWorkspace({
         [draft.steps, stepSends.sends],
     );
     const sendBlocks = draft.steps.map((_, index) =>
-        sendBlockFor(draft.steps, index, checks.steps[index] ?? [], valuesBefore[index] ?? {}),
+        sendBlockFor(
+            draft.steps,
+            index,
+            checks.steps[index] ?? [],
+            valuesBefore[index] ?? {},
+            draft.auth,
+            checks.auth,
+        ),
     );
     const takenNames = useMemo(
         () => new Set(draft.steps.flatMap((step) => extractedNames(step))),
@@ -218,7 +227,7 @@ export function ScenarioWorkspace({
                     onSend={(index) => {
                         const step = draft.steps[index];
                         if (step && !sendBlocks[index]) {
-                            stepSends.send(step, valuesBefore[index] ?? {});
+                            stepSends.send(step, valuesBefore[index] ?? {}, draft.auth);
                         }
                     }}
                     openIds={openIds}
@@ -247,6 +256,12 @@ export function ScenarioWorkspace({
                         loadingResult={run.loadingResult}
                         stale={run.stale}
                         finishedAt={run.finishedAt}
+                    />
+                    <AuthCard
+                        auth={draft.auth}
+                        onChange={(auth) => setDraft({ ...draft, auth })}
+                        issues={checks.auth}
+                        variables={[...takenNames]}
                     />
                     <VariablesCard
                         variables={checks.variables}

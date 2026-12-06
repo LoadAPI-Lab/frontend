@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { newRow } from '@/lib/request-draft';
 
 import { checkScenario } from './scenario-checks';
-import { type ScenarioDraft, type StepDraft, stepFromSeed } from './scenario-draft';
+import { NO_AUTH, type ScenarioDraft, type StepDraft, stepFromSeed } from './scenario-draft';
 
 const step = (
     method: StepDraft['method'],
@@ -15,7 +15,12 @@ const step = (
     extract: extract.map(([name, path]) => newRow(name, path)),
 });
 
-const draft = (...steps: StepDraft[]): ScenarioDraft => ({ name: 'Flow', steps });
+const draft = (...steps: StepDraft[]): ScenarioDraft => ({ name: 'Flow', steps, auth: NO_AUTH });
+
+const withAuth = (auth: ScenarioDraft['auth'], ...steps: StepDraft[]) => ({
+    ...draft(...steps),
+    auth,
+});
 
 describe('checkScenario', () => {
     it('accepts variables extracted by an earlier step', () => {
@@ -31,7 +36,7 @@ describe('checkScenario', () => {
         expect(checks.steps).toEqual([[], []]);
         expect(checks.canRun).toBe(true);
         expect(checks.variables).toEqual([
-            { name: 'taskId', step: 1, path: 'data.id', usedBy: [2] },
+            { name: 'taskId', step: 1, path: 'data.id', usedBy: [2], usedByAuth: false },
         ]);
     });
 
@@ -92,13 +97,65 @@ describe('checkScenario', () => {
     });
 
     it('needs steps to run and a name to save', () => {
-        expect(checkScenario({ name: 'Empty', steps: [] })).toMatchObject({
+        expect(checkScenario({ name: 'Empty', steps: [], auth: NO_AUTH })).toMatchObject({
             scenario: [{ kind: 'noSteps' }],
             canRun: false,
             canSave: false,
         });
-        const unnamed = checkScenario({ name: ' ', steps: [step('GET', 'http://api.test/')] });
+        const unnamed = checkScenario({
+            name: ' ',
+            steps: [step('GET', 'http://api.test/')],
+            auth: NO_AUTH,
+        });
         expect(unnamed).toMatchObject({ canRun: true, canSave: false });
         expect(unnamed.scenario).toEqual([{ kind: 'noName' }]);
+    });
+
+    describe('auth', () => {
+        const login = step('POST', 'http://api.test/login', {
+            extract: [['token', 'accessToken']],
+        });
+        const me = step('GET', 'http://api.test/me');
+
+        it('counts a variable used only by auth as used, wherever it is extracted', () => {
+            const checks = checkScenario(
+                withAuth({ kind: 'bearer', token: '{{token}}' }, me, login),
+            );
+            expect(checks.auth).toEqual([]);
+            expect(checks.canSave).toBe(true);
+            expect(checks.variables).toEqual([
+                { name: 'token', step: 2, path: 'accessToken', usedBy: [], usedByAuth: true },
+            ]);
+        });
+
+        it('blocks run and save on a variable no step extracts', () => {
+            const checks = checkScenario(withAuth({ kind: 'bearer', token: '{{session}}' }, login));
+            expect(checks.auth).toEqual([{ kind: 'authVariable', name: 'session' }]);
+            expect(checks.scenario).toEqual([{ kind: 'authVariable', name: 'session' }]);
+            expect(checks.undefinedVariables).toEqual(['session']);
+            expect(checks).toMatchObject({ canRun: false, canSave: false });
+        });
+
+        it.each([
+            { name: 'an empty token', auth: { kind: 'bearer', token: ' ' }, issue: 'authToken' },
+            {
+                name: 'an API key name with a space',
+                auth: { kind: 'apiKey', name: 'X Key', value: 'k', location: 'header' },
+                issue: 'authKeyName',
+            },
+        ] as const)('flags $name', ({ auth, issue }) => {
+            expect(checkScenario(withAuth(auth, me)).auth).toEqual([{ kind: issue }]);
+        });
+
+        it('flags an unknown generator in auth', () => {
+            expect(
+                checkScenario(
+                    withAuth(
+                        { kind: 'apiKey', name: 'X-Key', value: '{{$nope}}', location: 'query' },
+                        me,
+                    ),
+                ).auth,
+            ).toEqual([{ kind: 'authGenerator', name: 'nope' }]);
+        });
     });
 });
