@@ -179,3 +179,48 @@ export function capturedValues(
     }
     return values;
 }
+
+export interface PathSuggestion {
+    path: string;
+    type: string;
+}
+
+const leafType = (value: JsonLeaf): string => {
+    if (typeof value === 'number') {
+        return Number.isInteger(value) ? 'integer' : 'number';
+    }
+    return typeof value;
+};
+
+function collectLeaves(node: ResponseNode, into: PathSuggestion[]) {
+    if (node.kind === 'value') {
+        if (node.extractable && node.path !== '') {
+            into.push({ path: node.path, type: leafType(node.value) });
+        }
+        return;
+    }
+    for (const child of node.children) {
+        collectLeaves(child, into);
+    }
+}
+
+export function responsePaths(body?: string): PathSuggestion[] {
+    const tree = responseTree(body);
+    const paths: PathSuggestion[] = [];
+    if (tree) {
+        collectLeaves(tree, paths);
+    }
+    return paths;
+}
+
+export function pathSuggestions(
+    ...sources: readonly (readonly PathSuggestion[])[]
+): PathSuggestion[] {
+    const merged = new Map<string, PathSuggestion>();
+    for (const suggestion of sources.flat()) {
+        if (!merged.has(suggestion.path)) {
+            merged.set(suggestion.path, suggestion);
+        }
+    }
+    return [...merged.values()];
+}

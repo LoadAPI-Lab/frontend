@@ -7,10 +7,12 @@ import { VariableInput } from '@/components/shared/variable-input';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { Tabs } from '@/components/ui/tabs';
+import { useSpecResponseFields } from '@/features/collections';
 import { cn } from '@/lib/cn';
 import { HTTP_METHODS, isHttpMethod, methodColorClass } from '@/lib/http-method';
 import { generatorNames } from '@/lib/placeholders';
 
+import { pathSuggestions, responsePaths } from '../response-values';
 import { sendsBody, type StepDraft } from '../scenario-draft';
 import type { SendBlock, StepSend } from '../use-step-sends';
 import { StepResponse } from './step-response';
@@ -83,6 +85,11 @@ export function StepEditor({
     const suggestions = [...variables, ...generatorNames];
     const blockId = `step-send-block-${step.id}`;
     const status = send?.outcome?.kind === 'response' ? send.outcome.status : null;
+    const specFields = useSpecResponseFields(step.method, step.url);
+    const responseBody = send?.outcome?.kind === 'response' ? send.outcome.body : undefined;
+    const pathItems = pathSuggestions(responsePaths(responseBody), specFields).map(
+        ({ path, type }) => ({ value: path, detail: type }),
+    );
 
     return (
         <div className="border-border flex flex-col border-t">
@@ -261,6 +268,7 @@ export function StepEditor({
                         removeLabel={(index) => t('scenarios.extract.remove', { index })}
                         keyPlaceholder={t('scenarios.extract.namePlaceholder')}
                         valuePlaceholder={t('scenarios.extract.pathPlaceholder')}
+                        valueSuggestions={pathItems}
                         showLabels
                     />
                 </Tabs.Panel>

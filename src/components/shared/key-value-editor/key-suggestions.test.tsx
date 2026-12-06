@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { KeyValueRow } from '@/lib/request-draft';
 
-import { KeyValueEditor } from './key-value-editor';
+import { KeyValueEditor, type ValueSuggestion } from './key-value-editor';
 
 const suggestions = ['X-Tenant', 'Accept', 'Authorization', 'Content-Type'];
 
@@ -73,5 +73,50 @@ describe('KeyValueEditor key suggestions', () => {
             'Authorization',
             'Content-Type',
         ]);
+    });
+});
+
+const paths: ValueSuggestion[] = [
+    { value: 'data.id', detail: 'string' },
+    { value: 'data.count', detail: 'integer' },
+    { value: 'items.0.id', detail: 'string' },
+];
+
+function Rules({ initial }: { initial: KeyValueRow[] }) {
+    const [rows, setRows] = useState(initial);
+    return (
+        <KeyValueEditor
+            rows={rows}
+            onChange={setRows}
+            keyLabel="Variable"
+            valueLabel="Path"
+            addLabel="Add"
+            removeLabel={(index) => `Remove ${index}`}
+            valueSuggestions={paths}
+        />
+    );
+}
+
+describe('KeyValueEditor value suggestions', () => {
+    it('shows each path with its type and fills the one picked', async () => {
+        const user = userEvent.setup();
+        render(<Rules initial={[row('a')]} />);
+        const path = screen.getByRole('combobox', { name: 'Path 1' });
+        await user.type(path, 'id');
+        expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+            'data.idstring',
+            'items.0.idstring',
+        ]);
+        await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+        expect(path).toHaveValue('items.0.id');
+    });
+
+    it('keeps a free-text path', async () => {
+        const user = userEvent.setup();
+        render(<Rules initial={[row('a')]} />);
+        const path = screen.getByRole('combobox', { name: 'Path 1' });
+        await user.type(path, 'meta.total');
+        expect(screen.queryByRole('option')).not.toBeInTheDocument();
+        expect(path).toHaveValue('meta.total');
     });
 });

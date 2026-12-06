@@ -79,7 +79,13 @@ export const ApiSpecsImportResponse = zod.object({
 }).optional(),
   "responses": zod.array(zod.object({
   "status": zod.string().describe('Status code or "default"'),
-  "description": zod.string().describe('Response description')
+  "description": zod.string().describe('Response description'),
+  "fields": zod.array(zod.object({
+  "path": zod.string().describe('Field path: property names joined with dots, array items as index 0'),
+  "type": zod.enum(['string', 'integer', 'number', 'boolean']).describe('Primitive type of the field'),
+  "format": zod.string().optional().describe('Schema format, e.g. uuid, email, date-time'),
+  "required": zod.boolean().describe('Whether the parent object lists the field as required')
+})).optional().describe('Leaf fields of a 2xx JSON response body, present when there is at least one')
 }))
 })).describe('Endpoints in document order')
 })
@@ -173,7 +179,13 @@ export const ApiSpecsGetResponse = zod.object({
 }).optional(),
   "responses": zod.array(zod.object({
   "status": zod.string().describe('Status code or "default"'),
-  "description": zod.string().describe('Response description')
+  "description": zod.string().describe('Response description'),
+  "fields": zod.array(zod.object({
+  "path": zod.string().describe('Field path: property names joined with dots, array items as index 0'),
+  "type": zod.enum(['string', 'integer', 'number', 'boolean']).describe('Primitive type of the field'),
+  "format": zod.string().optional().describe('Schema format, e.g. uuid, email, date-time'),
+  "required": zod.boolean().describe('Whether the parent object lists the field as required')
+})).optional().describe('Leaf fields of a 2xx JSON response body, present when there is at least one')
 }))
 })).describe('Endpoints in document order')
 })
@@ -291,7 +303,13 @@ export const ApiSpecsUpdateContentResponse = zod.object({
 }).optional(),
   "responses": zod.array(zod.object({
   "status": zod.string().describe('Status code or "default"'),
-  "description": zod.string().describe('Response description')
+  "description": zod.string().describe('Response description'),
+  "fields": zod.array(zod.object({
+  "path": zod.string().describe('Field path: property names joined with dots, array items as index 0'),
+  "type": zod.enum(['string', 'integer', 'number', 'boolean']).describe('Primitive type of the field'),
+  "format": zod.string().optional().describe('Schema format, e.g. uuid, email, date-time'),
+  "required": zod.boolean().describe('Whether the parent object lists the field as required')
+})).optional().describe('Leaf fields of a 2xx JSON response body, present when there is at least one')
 }))
 })).describe('Endpoints in document order'),
   "changes": zod.object({

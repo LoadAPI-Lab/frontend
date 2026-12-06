@@ -5,7 +5,13 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { headerSuggestions } from '@/lib/http-headers';
 import { type KeyValueRow, newRow } from '@/lib/request-draft';
 
-import { KeyValueEditor } from './key-value-editor';
+import { KeyValueEditor, type ValueSuggestion } from './key-value-editor';
+
+const PATHS: ValueSuggestion[] = [
+    { value: 'accessToken', detail: 'string' },
+    { value: 'expiresIn', detail: 'integer' },
+    { value: 'data.items.0.id', detail: 'string' },
+];
 
 function Controlled({
     initial,
@@ -97,6 +103,40 @@ export const KeySuggestions: Story = {
         await userEvent.type(name, 'x-t');
         await userEvent.click(await body.findByRole('option', { name: 'X-Tenant' }));
         await expect(name).toHaveValue('X-Tenant');
+        await waitFor(() => expect(body.queryByRole('listbox')).not.toBeInTheDocument());
+    },
+};
+
+function ExtractRules({ initial }: { initial: KeyValueRow[] }) {
+    const [rows, setRows] = useState(initial);
+    return (
+        <div className="w-[480px]">
+            <KeyValueEditor
+                rows={rows}
+                onChange={setRows}
+                keyLabel="Variable"
+                valueLabel="JSON path"
+                addLabel="Add rule"
+                removeLabel={(index) => `Remove rule ${index}`}
+                valuePlaceholder="data.id"
+                valueSuggestions={PATHS}
+                showLabels
+            />
+        </div>
+    );
+}
+
+export const ValueSuggestions: Story = {
+    render: () => <ExtractRules initial={[newRow('token', '')]} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        const path = canvas.getByRole('combobox', { name: 'JSON path 1' });
+        await userEvent.type(path, 'tok');
+        const option = await body.findByRole('option', { name: /accessToken/ });
+        await expect(option).toHaveTextContent('string');
+        await userEvent.click(option);
+        await expect(path).toHaveValue('accessToken');
         await waitFor(() => expect(body.queryByRole('listbox')).not.toBeInTheDocument());
     },
 };

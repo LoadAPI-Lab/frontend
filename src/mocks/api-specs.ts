@@ -16,6 +16,7 @@ type MockParameter = Omit<Parameter, 'required' | 'schema'> &
 type MockEndpoint = Omit<Endpoint, 'id' | 'key' | 'parameters' | 'tags' | 'responses'> & {
     parameters?: MockParameter[];
     tags?: string[];
+    responses?: Endpoint['responses'];
 };
 
 const endpointId = (key: string) => key.replaceAll(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -46,6 +47,20 @@ const taskId: MockParameter = {
     required: true,
     schema: { type: 'integer', example: 1 },
 };
+
+const ok = (status: string, fields: BodyField[]): Endpoint['responses'] => [
+    { status, description: 'OK', fields },
+    { status: '401', description: 'Unauthorized' },
+];
+
+const taskFields = (prefix: string): BodyField[] => [
+    { path: `${prefix}id`, type: 'string', required: true },
+    { path: `${prefix}title`, type: 'string', required: true },
+    { path: `${prefix}status`, type: 'string', required: true },
+    { path: `${prefix}tags.0`, type: 'string', required: false },
+    { path: `${prefix}owner.id`, type: 'string', required: true },
+    { path: `${prefix}owner.email`, type: 'string', format: 'email', required: true },
+];
 
 const json = (example: unknown, fields: BodyField[] = []) => ({
     required: true,
@@ -102,6 +117,11 @@ export const testServerSpec: ApiSpec = {
             summary: 'Get an access token',
             tags: ['scenario'],
             requestBody: json({ email: 'demo@example.com', password: 'secret' }),
+            responses: ok('200', [
+                { path: 'accessToken', type: 'string', required: true },
+                { path: 'tokenType', type: 'string', required: true },
+                { path: 'expiresIn', type: 'integer', required: true },
+            ]),
         }),
         endpoint({
             method: 'POST',
@@ -110,6 +130,7 @@ export const testServerSpec: ApiSpec = {
             tags: ['scenario'],
             parameters: [bearer],
             requestBody: json({ title: 'task-{{$uuid}}' }),
+            responses: ok('201', taskFields('data.')),
         }),
         endpoint({
             method: 'GET',
@@ -117,6 +138,7 @@ export const testServerSpec: ApiSpec = {
             summary: 'Get a task of the current user',
             tags: ['scenario'],
             parameters: [taskId, bearer],
+            responses: ok('200', taskFields('data.')),
         }),
         endpoint({
             method: 'PATCH',

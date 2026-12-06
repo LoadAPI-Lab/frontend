@@ -10,6 +10,13 @@ import { cn } from '@/lib/cn';
 import { withoutUsed } from '@/lib/http-headers';
 import { type KeyValueRow, newRow } from '@/lib/request-draft';
 
+export interface ValueSuggestion {
+    value: string;
+    detail?: string;
+}
+
+const suggestionText = (suggestion: ValueSuggestion) => suggestion.value;
+
 export interface KeyValueEditorProps {
     rows: KeyValueRow[];
     onChange: (rows: KeyValueRow[]) => void;
@@ -20,6 +27,7 @@ export interface KeyValueEditorProps {
     keyPlaceholder?: string;
     keySuggestions?: readonly string[];
     valuePlaceholder?: string;
+    valueSuggestions?: readonly ValueSuggestion[];
     readOnly?: boolean;
     showLabels?: boolean;
     valueVariables?: readonly string[];
@@ -37,6 +45,7 @@ export function KeyValueEditor({
     keyPlaceholder,
     keySuggestions,
     valuePlaceholder,
+    valueSuggestions,
     readOnly = false,
     showLabels = false,
     valueVariables,
@@ -105,7 +114,37 @@ export function KeyValueEditor({
                                     onValueChange={(key) => update(row.id, { key })}
                                 />
                             )}
-                            {valueVariables && !readOnly ? (
+                            {valueSuggestions && !readOnly ? (
+                                <Autocomplete.Root
+                                    items={valueSuggestions}
+                                    itemToStringValue={suggestionText}
+                                    value={row.value}
+                                    onValueChange={(value) => update(row.id, { value })}
+                                >
+                                    <Autocomplete.Input
+                                        aria-label={`${valueLabel} ${index + 1}`}
+                                        placeholder={valuePlaceholder}
+                                        spellCheck={false}
+                                        className="min-w-0 flex-1 font-mono"
+                                    />
+                                    <Autocomplete.Popup>
+                                        {(suggestion: ValueSuggestion) => (
+                                            <Autocomplete.Item
+                                                key={suggestion.value}
+                                                value={suggestion}
+                                                className="justify-between font-mono"
+                                            >
+                                                <span className="truncate">{suggestion.value}</span>
+                                                {suggestion.detail ? (
+                                                    <span className="text-fg-muted shrink-0 text-sm">
+                                                        {suggestion.detail}
+                                                    </span>
+                                                ) : null}
+                                            </Autocomplete.Item>
+                                        )}
+                                    </Autocomplete.Popup>
+                                </Autocomplete.Root>
+                            ) : valueVariables && !readOnly ? (
                                 <VariableInput
                                     aria-label={`${valueLabel} ${index + 1}`}
                                     value={row.value}

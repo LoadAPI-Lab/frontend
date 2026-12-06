@@ -6,6 +6,8 @@ import {
     capturedValues,
     extractValue,
     MAX_ARRAY_ITEMS,
+    pathSuggestions,
+    responsePaths,
     responseTree,
     substituteVariables,
     suggestName,
@@ -115,5 +117,40 @@ describe('capturedValues', () => {
                 body,
             ),
         ).toEqual({ taskId: 'task-42' });
+    });
+});
+
+describe('responsePaths', () => {
+    it('lists extractable leaves with their type, arrays as indexes like the extractor', () => {
+        expect(responsePaths(body)).toEqual([
+            { path: 'data.id', type: 'string' },
+            { path: 'data.count', type: 'integer' },
+            { path: 'data.done', type: 'boolean' },
+            { path: 'items.0.id', type: 'string' },
+            { path: 'items.1.id', type: 'string' },
+        ]);
+    });
+
+    it('returns nothing for a body that is not JSON or a bare value', () => {
+        expect(responsePaths('<html>')).toEqual([]);
+        expect(responsePaths('42')).toEqual([]);
+        expect(responsePaths()).toEqual([]);
+    });
+});
+
+describe('pathSuggestions', () => {
+    it('keeps the first source first and drops repeated paths', () => {
+        expect(
+            pathSuggestions(
+                [{ path: 'data.id', type: 'string' }],
+                [
+                    { path: 'data.id', type: 'integer' },
+                    { path: 'data.title', type: 'string' },
+                ],
+            ),
+        ).toEqual([
+            { path: 'data.id', type: 'string' },
+            { path: 'data.title', type: 'string' },
+        ]);
     });
 });
