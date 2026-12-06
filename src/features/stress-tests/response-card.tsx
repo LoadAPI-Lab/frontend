@@ -7,6 +7,7 @@ import { CardTitle } from '@/components/ui/card';
 import { Tabs } from '@/components/ui/tabs';
 import { cn } from '@/lib/cn';
 import { formatNumber } from '@/lib/format';
+import { prettyBody } from '@/lib/pretty-body';
 import type { SendProblem } from '@/lib/send-problem';
 
 type ReceivedResponse = Extract<SendRequestResponseDto, { kind: 'response' }>;
@@ -31,14 +32,6 @@ const MB = KB * KB;
 
 const tabClass =
     'text-base px-2.75 py-1.75 font-medium aria-selected:font-bold flex items-baseline gap-1.5';
-
-export function prettyBody(body: string): string {
-    try {
-        return JSON.stringify(JSON.parse(body), null, 2);
-    } catch {
-        return body;
-    }
-}
 
 function useUnits() {
     const { t, i18n } = useTranslation();
