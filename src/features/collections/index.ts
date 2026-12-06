@@ -9,3 +9,4 @@ export {
     isUsableServer,
 } from './api';
 export { useSpecHeaderNames } from './spec-header-names';
+export { type ResponseField, useSpecResponseFields } from './spec-response-fields';
