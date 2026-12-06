@@ -29,6 +29,7 @@ export {
     isFinalStatus,
     type NetworkError,
     type Percentiles,
+    type ResponseSample,
     type RunResult,
     type RunStatus,
     type Snapshot,

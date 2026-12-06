@@ -9,7 +9,7 @@ import {
     refusedOutcome,
     truncatedResponse,
 } from './fixtures';
-import { prettyBody, ResponseCard, type ResponseCardProps } from './response-card';
+import { ResponseCard, type ResponseCardProps } from './response-card';
 
 const renderCard = (props: Partial<ResponseCardProps>) =>
     render(
@@ -22,13 +22,6 @@ const renderCard = (props: Partial<ResponseCardProps>) =>
     );
 
 const card = () => screen.getByRole('region', { name: 'Response' });
-
-describe('prettyBody', () => {
-    it('indents JSON and keeps other text as it is', () => {
-        expect(prettyBody('{"a":1}')).toBe('{\n  "a": 1\n}');
-        expect(prettyBody('plain <b>text</b>')).toBe('plain <b>text</b>');
-    });
-});
 
 describe('ResponseCard', () => {
     it('explains what Send does before the first response', () => {

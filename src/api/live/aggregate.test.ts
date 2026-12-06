@@ -77,6 +77,21 @@ describe('runningTotals', () => {
         expect(totals.statuses.network).toBe(3);
     });
 
+    it('keeps the first sample of each code and error kind', () => {
+        const totals = runningTotals([
+            snapshot({
+                samples: { '200': { body: 'first' } },
+                errorSamples: { timeout: 'first timeout' },
+            }),
+            snapshot({
+                samples: { '200': { body: 'second' }, '404': { body: 'missing' } },
+                errorSamples: { timeout: 'second timeout', dns: 'no such host' },
+            }),
+        ]);
+        expect(totals.samples).toEqual({ '200': { body: 'first' }, '404': { body: 'missing' } });
+        expect(totals.errorSamples).toEqual({ timeout: 'first timeout', dns: 'no such host' });
+    });
+
     it('returns a zero error rate when nothing ran', () => {
         expect(runningTotals([]).errorRate).toBe(0);
     });

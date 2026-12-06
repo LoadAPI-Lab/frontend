@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
 import { MethodBadge } from '@/components/shared/method-badge';
+import { StatusLabel } from '@/components/shared/status-label';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/cn';
@@ -27,7 +28,7 @@ import {
 } from './history-api';
 import { filterRuns, groupByEndpoint, type EndpointGroup, endpointKey } from './history-filter';
 import { type DayGroup, dayGroup, formatRunTime, runPath } from './history-format';
-import { STATUS_TEXT } from './run-status';
+import { STATUS_TONE } from './run-status';
 
 const GROUP_ORDER: DayGroup[] = ['today', 'yesterday', 'thisWeek', 'earlier'];
 const COLLAPSED_KEY = 'loadapi.history.collapsed';
@@ -229,11 +230,13 @@ function RunRow({
                             <span className="text-fg text-base font-bold">{figure.value}</span>
                         </span>
                     ) : null}
-                    <span
-                        className={cn('text-xs font-semibold uppercase', STATUS_TEXT[run.status])}
+                    <StatusLabel
+                        tone={STATUS_TONE[run.status]}
+                        pulse={run.status === 'RUNNING'}
+                        className="text-xs uppercase"
                     >
                         {t(`runStatus.${run.status}`)}
-                    </span>
+                    </StatusLabel>
                 </span>
             </Link>
         </li>
@@ -293,14 +296,13 @@ function EndpointGroupItem({
                         })}
                     </span>
                 </span>
-                <span
-                    className={cn(
-                        'shrink-0 text-xs font-semibold uppercase',
-                        STATUS_TEXT[latest.status],
-                    )}
+                <StatusLabel
+                    tone={STATUS_TONE[latest.status]}
+                    pulse={latest.status === 'RUNNING'}
+                    className="shrink-0 text-xs uppercase"
                 >
                     {t(`runStatus.${latest.status}`)}
-                </span>
+                </StatusLabel>
             </button>
             {open ? (
                 <ul

@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { getTestRunsListQueryOptions } from '@/api/generated/endpoints/test-runs/test-runs';
 import { ErrorState } from '@/components/shared/error-state';
 import { MethodBadge } from '@/components/shared/method-badge';
+import { StatusLabel } from '@/components/shared/status-label';
 import { Card, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/cn';
@@ -14,7 +15,7 @@ import { formatNumber, formatRelativeTime } from '@/lib/format';
 
 import type { RunListItem } from './history-api';
 import { runPath } from './history-format';
-import { STATUS_TEXT } from './run-status';
+import { STATUS_TONE } from './run-status';
 
 export const RECENT_RUNS = 4;
 
@@ -62,14 +63,13 @@ function RecentRun({ run }: { run: RunListItem }) {
                         {t('history.recent.p95', { value: format(run.p95Ms) })}
                     </span>
                 ) : (
-                    <span
-                        className={cn(
-                            'shrink-0 text-xs font-semibold uppercase',
-                            STATUS_TEXT[run.status],
-                        )}
+                    <StatusLabel
+                        tone={STATUS_TONE[run.status]}
+                        pulse={run.status === 'RUNNING'}
+                        className="shrink-0 text-xs uppercase"
                     >
                         {t(`runStatus.${run.status}`)}
-                    </span>
+                    </StatusLabel>
                 )}
             </Link>
         </li>

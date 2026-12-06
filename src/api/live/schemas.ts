@@ -29,6 +29,25 @@ export const networkErrorCountsSchema = z
         return known;
     });
 
+export const responseSampleSchema = z.object({
+    headers: z.record(z.string(), z.string()).optional(),
+    body: z.string().optional(),
+    truncated: z.boolean().optional(),
+    binary: z.boolean().optional(),
+});
+
+type NetworkErrorSamples = Partial<Record<z.infer<typeof networkErrorSchema>, string>>;
+
+export const networkErrorSamplesSchema = z.record(z.string(), z.string()).transform((samples) => {
+    const known: NetworkErrorSamples = {};
+    for (const [kind, message] of Object.entries(samples)) {
+        const parsed = networkErrorSchema.safeParse(kind);
+        const key = parsed.success ? parsed.data : 'other';
+        known[key] ??= message;
+    }
+    return known;
+});
+
 export const routeSnapshotSchema = z.object({
     method: z.string(),
     url: z.string(),
@@ -39,6 +58,8 @@ export const routeSnapshotSchema = z.object({
     serviceTime: percentilesSchema.optional(),
     statusCodes: z.record(z.string(), z.number().int()).optional(),
     errors: networkErrorCountsSchema.optional(),
+    samples: z.record(z.string(), responseSampleSchema).optional(),
+    errorSamples: networkErrorSamplesSchema.optional(),
 });
 
 export const snapshotSchema = z.object({
@@ -62,6 +83,8 @@ export const routeResultSchema = z.object({
     serviceTime: percentilesSchema.optional(),
     statusCodes: z.record(z.string(), z.number().int()).optional(),
     errors: networkErrorCountsSchema.optional(),
+    samples: z.record(z.string(), responseSampleSchema).optional(),
+    errorSamples: networkErrorSamplesSchema.optional(),
 });
 
 export const runResultSchema = z.object({
@@ -89,6 +112,7 @@ export const isFinalStatus = (status: RunStatus | null | undefined) =>
 
 export type Percentiles = z.infer<typeof percentilesSchema>;
 export type NetworkError = z.infer<typeof networkErrorSchema>;
+export type ResponseSample = z.infer<typeof responseSampleSchema>;
 export type RouteSnapshot = z.infer<typeof routeSnapshotSchema>;
 export type Snapshot = z.infer<typeof snapshotSchema>;
 export type RouteResult = z.infer<typeof routeResultSchema>;

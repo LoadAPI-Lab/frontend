@@ -1,4 +1,23 @@
-import type { Snapshot } from '@/api/live';
+import type { ResponseSample, Snapshot } from '@/api/live';
+
+export const SAMPLE_RESPONSES: Record<string, ResponseSample> = {
+    '200': {
+        headers: { 'content-type': 'application/json', 'x-request-id': 'req-7f3a' },
+        body: '{"id":"task_81","title":"Write docs","status":"open"}',
+    },
+    '404': {
+        headers: { 'content-type': 'application/json' },
+        body: '{"error":"NOT_FOUND","message":"Task not found"}',
+    },
+    '503': {
+        headers: { 'content-type': 'text/html', 'retry-after': '30' },
+        body: `<html><body><h1>Service Unavailable</h1>${'<p>Upstream is busy, try again later.</p>'.repeat(30)}</body></html>`,
+        truncated: true,
+    },
+};
+
+export const TIMEOUT_MESSAGE =
+    'context deadline exceeded (Client.Timeout exceeded while awaiting headers)';
 
 export function sampleSnapshot(second: number, overrides: Partial<Snapshot> = {}): Snapshot {
     const wave = Math.sin(second / 3);
@@ -27,6 +46,7 @@ export function sampleSnapshot(second: number, overrides: Partial<Snapshot> = {}
                     p99Ms: Math.round(p50 * 3.2),
                 },
                 statusCodes: { '200': 288, '404': 6, '503': 1 },
+                ...(second === 1 ? { samples: SAMPLE_RESPONSES } : {}),
             },
         ],
         ...overrides,
@@ -47,6 +67,7 @@ export function troubledSnapshot(second: number): Snapshot {
                 errorCount: route.errorCount + 3,
                 lateCount: 12,
                 errors: { timeout: 2, connection_reset: 1 },
+                errorSamples: { timeout: TIMEOUT_MESSAGE },
             },
         ],
     };

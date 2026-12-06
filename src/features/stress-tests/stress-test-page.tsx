@@ -415,6 +415,8 @@ function Workspace({
                                         <StatusCodesCard
                                             codes={totals.codes}
                                             networkErrors={totals.networkErrors}
+                                            samples={totals.samples}
+                                            errorSamples={totals.errorSamples}
                                             target={target}
                                         />
                                     </>

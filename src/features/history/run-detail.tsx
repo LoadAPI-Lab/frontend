@@ -13,7 +13,9 @@ import type { TestRunResponseDto } from '@/api/generated/model';
 import { isFinalStatus, type RunSummary, summarizeRunResult } from '@/api/live';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
+import { Sparkline } from '@/components/shared/sparkline';
 import { StatCard, StatList } from '@/components/shared/stat-card';
+import { StatusLabel } from '@/components/shared/status-label';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
@@ -28,6 +30,7 @@ import { routeRuns, type RunListItem } from './history-api';
 import {
     chartsReplayable,
     formatRunDateTime,
+    p95Trend,
     percentChange,
     runHost,
     runOrigin,
@@ -36,7 +39,7 @@ import {
     trendWidth,
 } from './history-format';
 import { RunInProgress, StopRunButton, ViewLiveLink } from './run-in-progress';
-import { STATUS_TEXT } from './run-status';
+import { STATUS_TONE } from './run-status';
 import { isScenarioConfig } from './scenario-run';
 import { ScenarioRunDetail } from './scenario-run-detail';
 import { downloadRun, useRerun } from './use-rerun';
@@ -122,6 +125,7 @@ export function RunDetail({ runId, listItems, className }: RunDetailProps) {
     }, [runFinal, queryClient]);
     const sameRoute = routeRuns(listItems, runId, ROUTE_RUNS);
     const maxP95 = Math.max(0, ...sameRoute.map((item) => item.p95Ms ?? 0));
+    const trend = p95Trend(sameRoute);
     const previousId = sameRoute[1]?.id;
     const routeDetails = useQueries({
         queries: sameRoute.map((item) => ({ ...getTestRunsGetQueryOptions(item.id) })),
@@ -255,13 +259,14 @@ export function RunDetail({ runId, listItems, className }: RunDetailProps) {
                         >
                             {route ? runPath(route.url) : t(`history.types.${run.type}`)}
                         </h2>
-                        <Badge variant="accent-soft">{t(`history.types.${run.type}`)}</Badge>
-                        <Badge
-                            variant="outline"
-                            className={cn('font-sans font-semibold', STATUS_TEXT[run.status])}
+                        <Badge variant="neutral">{t(`history.types.${run.type}`)}</Badge>
+                        <StatusLabel
+                            tone={STATUS_TONE[run.status]}
+                            pulse={run.status === 'RUNNING'}
+                            className="text-sm"
                         >
                             {t(`runStatus.${run.status}`)}
-                        </Badge>
+                        </StatusLabel>
                     </div>
                     <p className="text-fg-muted font-mono text-sm">
                         {[
@@ -399,6 +404,8 @@ export function RunDetail({ runId, listItems, className }: RunDetailProps) {
                     <StatusCodesCard
                         codes={summary.totals.codes}
                         networkErrors={summary.totals.networkErrors}
+                        samples={summary.totals.samples}
+                        errorSamples={summary.totals.errorSamples}
                         target={single?.target}
                     />
                 </div>
@@ -446,18 +453,52 @@ export function RunDetail({ runId, listItems, className }: RunDetailProps) {
                 ) : null}
                 {sameRoute.length > 0 ? (
                     <Card className="flex flex-col gap-2">
-                        <div>
-                            <CardTitle className="text-md font-bold">
-                                {t('history.routeRuns.title')}
-                            </CardTitle>
-                            <p className="text-fg-muted font-mono text-sm">
-                                {route
-                                    ? t('history.routeRuns.subtitle', {
-                                          route: `${route.method} ${runPath(route.url)}`,
-                                          count: sameRoute.length,
-                                      })
-                                    : null}
-                            </p>
+                        <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                                <CardTitle className="text-md font-bold">
+                                    {t('history.routeRuns.title')}
+                                </CardTitle>
+                                <p className="text-fg-muted truncate font-mono text-sm">
+                                    {route
+                                        ? t('history.routeRuns.subtitle', {
+                                              route: `${route.method} ${runPath(route.url)}`,
+                                              count: sameRoute.length,
+                                          })
+                                        : null}
+                                </p>
+                            </div>
+                            {trend ? (
+                                <div className="flex shrink-0 flex-col items-end gap-1">
+                                    <Sparkline
+                                        values={trend.values}
+                                        label={
+                                            trend.from === trend.to
+                                                ? t('history.routeRuns.sparklineFlat', {
+                                                      value: ms(trend.to),
+                                                      count: trend.values.length,
+                                                  })
+                                                : t('history.routeRuns.sparkline', {
+                                                      from: ms(trend.from),
+                                                      to: ms(trend.to),
+                                                      count: trend.values.length,
+                                                  })
+                                        }
+                                        className="text-accent"
+                                    />
+                                    {trend.delta === null ? null : (
+                                        <span className="flex items-center gap-1.5">
+                                            <span className="text-fg-muted text-xs">
+                                                {t('history.routeRuns.vsPrevious')}
+                                            </span>
+                                            <Delta
+                                                value={trend.delta}
+                                                label={ms(Math.abs(trend.delta))}
+                                                better="down"
+                                            />
+                                        </span>
+                                    )}
+                                </div>
+                            ) : null}
                         </div>
                         <table className="text-label w-full tabular-nums">
                             <thead>

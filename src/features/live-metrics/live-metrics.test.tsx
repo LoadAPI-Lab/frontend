@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -10,6 +10,7 @@ import { LateBadge } from './late-badge';
 import { chartWindowSeconds, LiveChartCard, LiveCharts, plottedSnapshots } from './live-charts';
 import { appendFrame, isSingleAppend, lineAnimationMs, nextGap, zoomAround } from './live-plot';
 import { LiveStats } from './live-stats';
+import { PREVIEW_CHARS } from './response-sample';
 import { RunFailure } from './run-failure';
 import { RunProgress } from './run-progress';
 import { StatusCodesCard } from './status-codes-card';
@@ -471,9 +472,9 @@ describe('StatusCodesCard', () => {
             .slice(1)
             .map((row) => row.textContent);
         expect(rows).toEqual([
-            '200OK97897.8%',
-            '404Not Found202.0%',
-            '503Service Unavailable20.2%',
+            '200 OK97897.8%',
+            '404 Not Found202.0%',
+            '503 Service Unavailable20.2%',
         ]);
         expect(screen.getByRole('rowheader', { name: '404 Not Found' })).toBeInTheDocument();
     });
@@ -519,6 +520,111 @@ describe('StatusCodesCard', () => {
         expect(screen.getByRole('rowheader', { name: 'Connection refused' })).toBeInTheDocument();
         expect(screen.queryByRole('rowheader', { name: 'DNS' })).not.toBeInTheDocument();
         expect(screen.getByRole('row', { name: /Timeout/ })).toHaveTextContent('3.0%');
+    });
+
+    it('expands a code into its sample response', async () => {
+        const user = userEvent.setup();
+        render(
+            <StatusCodesCard
+                codes={{ '200': 90, '404': 10 }}
+                samples={{
+                    '404': {
+                        headers: { 'content-type': 'application/json' },
+                        body: '{"error":"NOT_FOUND"}',
+                    },
+                }}
+            />,
+        );
+        expect(screen.queryByRole('button', { name: '200 OK' })).not.toBeInTheDocument();
+        const toggle = screen.getByRole('button', { name: '404 Not Found' });
+        expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+        await user.click(toggle);
+
+        expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByText('HTTP 404 Not Found')).toBeInTheDocument();
+        expect(screen.getByRole('definition')).toHaveTextContent('application/json');
+        expect(screen.getByLabelText('Response body')).toHaveTextContent(
+            /^\{ "error": "NOT_FOUND" \}$/,
+        );
+
+        await user.click(toggle);
+        expect(screen.queryByLabelText('Response body')).not.toBeInTheDocument();
+    });
+
+    it('shows HTML bodies as text and shortens long ones', async () => {
+        const user = userEvent.setup();
+        const body = `<b>busy</b>${'x'.repeat(PREVIEW_CHARS)}`;
+        render(
+            <StatusCodesCard
+                codes={{ '503': 1 }}
+                samples={{ '503': { body, truncated: true } }}
+            />,
+        );
+        await user.click(screen.getByRole('button', { name: '503 Service Unavailable' }));
+
+        const shown = screen.getByLabelText('Response body');
+        expect(shown.querySelector('b')).toBeNull();
+        expect(shown.textContent).toHaveLength(PREVIEW_CHARS + 1);
+        expect(screen.getByText('Only the first 2 KB was kept.')).toBeInTheDocument();
+
+        const toggle = screen.getByRole('button', { name: /^Show full body · 611 characters/ });
+        expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await user.click(toggle);
+        expect(screen.getByLabelText('Response body')).toHaveTextContent(body);
+        expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        expect(toggle).toHaveAccessibleName(/^Collapse body/);
+    });
+
+    it('keeps rows open when several are toggled at once', () => {
+        render(
+            <StatusCodesCard
+                codes={{ '200': 1, '404': 1 }}
+                samples={{ '200': { body: 'ok' }, '404': { body: 'missing' } }}
+            />,
+        );
+        const ok = screen.getByRole('button', { name: '200 OK' });
+        const notFound = screen.getByRole('button', { name: '404 Not Found' });
+        act(() => {
+            ok.click();
+            notFound.click();
+        });
+        expect(ok).toHaveAttribute('aria-expanded', 'true');
+        expect(notFound).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it('says when a sample body is binary or empty', async () => {
+        const user = userEvent.setup();
+        render(
+            <StatusCodesCard
+                codes={{ '204': 1, '200': 1 }}
+                samples={{ '204': {}, '200': { binary: true } }}
+            />,
+        );
+        await user.click(screen.getByRole('button', { name: '204 No Content' }));
+        await user.click(screen.getByRole('button', { name: '200 OK' }));
+        expect(screen.getByText('Empty body.')).toBeInTheDocument();
+        expect(screen.getByText('Binary body, not shown.')).toBeInTheDocument();
+    });
+
+    it('expands a network error into its sample message', async () => {
+        const user = userEvent.setup();
+        render(
+            <StatusCodesCard
+                codes={{}}
+                networkErrors={{
+                    timeout: 0,
+                    connection_refused: 2,
+                    connection_reset: 0,
+                    dns: 0,
+                    blocked: 0,
+                    other: 0,
+                }}
+                errorSamples={{ connection_refused: 'connect: connection refused' }}
+            />,
+        );
+        await user.click(screen.getByRole('button', { name: 'Connection refused' }));
+        expect(screen.getByText('connect: connection refused')).toBeInTheDocument();
     });
 
     it('says when there are no responses yet', () => {

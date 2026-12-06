@@ -29,6 +29,12 @@ export const getTestRunsGetResponseMock = (overrideResponse: Partial<Extract<Tes
         [faker.string.alphanumeric(5)]: faker.number.int({min: -9007199254740991, max: 9007199254740991})
       }, undefined]), errors: faker.helpers.arrayElement([{
         [faker.string.alphanumeric(5)]: faker.number.int({min: -9007199254740991, max: 9007199254740991})
+      }, undefined]), samples: faker.helpers.arrayElement([{
+        [faker.string.alphanumeric(5)]: {headers: faker.helpers.arrayElement([{
+        [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
+      }, undefined]), body: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), truncated: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), binary: faker.helpers.arrayElement([faker.datatype.boolean(), undefined])}
+      }, undefined]), errorSamples: faker.helpers.arrayElement([{
+        [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
       }, undefined])}))},{summary: {totalSteps: faker.number.int({min: -9007199254740991, max: 9007199254740991}), okCount: faker.number.int({min: -9007199254740991, max: 9007199254740991}), failedCount: faker.number.int({min: -9007199254740991, max: 9007199254740991}), skippedCount: faker.number.int({min: -9007199254740991, max: 9007199254740991}), durationMs: faker.number.float({fractionDigits: 2})}, steps: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({method: faker.helpers.arrayElement(['GET','POST','PUT','PATCH','DELETE','HEAD','OPTIONS'] as const), url: faker.string.alpha({length: {min: 10, max: 20}}), status: faker.helpers.arrayElement(['OK','FAILED','SKIPPED'] as const), statusCode: faker.helpers.arrayElement([faker.number.int({min: -9007199254740991, max: 9007199254740991}), undefined]), durationMs: faker.helpers.arrayElement([faker.number.float({fractionDigits: 2}), undefined]), description: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined])}))},]), undefined]), ...overrideResponse})
 
 export const getTestRunsRerunResponseMock = (overrideResponse: Partial<Extract<StartTestRunResponseDto, object>> = {}): StartTestRunResponseDto => ({id: faker.string.uuid(), status: faker.helpers.arrayElement(['PENDING','RUNNING','COMPLETED','FAILED','STOPPED'] as const), ...overrideResponse})

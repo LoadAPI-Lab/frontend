@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
+import { createFileRoute, Outlet, redirect, useMatchRoute } from '@tanstack/react-router';
 
 import { ApiError } from '@/api/fetcher';
 import { AccountMenu } from '@/components/layout/account-menu';
@@ -21,9 +21,10 @@ export const Route = createFileRoute('/_app')({
     component: function AppLayout() {
         const { session } = Route.useRouteContext();
         const signOut = useSignOut();
+        const onHistory = Boolean(useMatchRoute()({ to: '/history', fuzzy: true }));
         return (
             <AppShell
-                sidebar={<CollectionsSidebar />}
+                sidebar={onHistory ? null : <CollectionsSidebar />}
                 topBarActions={
                     <AccountMenu
                         user={session}
