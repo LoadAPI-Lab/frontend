@@ -39,6 +39,26 @@ import type { ErrorType } from '../../../fetcher';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, value]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -69,25 +89,11 @@ export const getScenariosCreateUrl = () => {
  */
 export const scenariosCreate = async (createScenarioDto: CreateScenarioDto, options?: Parameters<typeof orvalFetch>[1]): Promise<ScenarioResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return orvalFetch<ScenarioResponseDto>(getScenariosCreateUrl(),
+  return orvalFetch<ScenarioResponseDto>(getScenariosCreateUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createScenarioDto)
   }
 );}
@@ -131,6 +137,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ScenariosCreateMutationVariables = {data: CreateScenarioDto}
 
     /**
+ * Validates the scenario config with the same rules as starting a scenario test run and stores it for the current user. The config is returned unmasked, including header values, so that the owner can edit and save it again. To run a saved scenario, start a test run with type "scenario".
  * @summary Create a scenario
  */
 export const useScenariosCreate = <TError = ErrorType<GlobalErrorResponseOutput>,
@@ -199,6 +206,10 @@ export type ScenariosListQueryResult = NonNullable<Awaited<ReturnType<typeof sce
 export type ScenariosListQueryError = ErrorType<GlobalErrorResponseOutput>
 
 
+/**
+ * Returns summaries of the scenarios of the current user, newest first, without configs and without pagination.
+ * @summary List scenarios
+ */
 export function useScenariosList<TData = Awaited<ReturnType<typeof scenariosList>>, TError = ErrorType<GlobalErrorResponseOutput>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof scenariosList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -209,6 +220,10 @@ export function useScenariosList<TData = Awaited<ReturnType<typeof scenariosList
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns summaries of the scenarios of the current user, newest first, without configs and without pagination.
+ * @summary List scenarios
+ */
 export function useScenariosList<TData = Awaited<ReturnType<typeof scenariosList>>, TError = ErrorType<GlobalErrorResponseOutput>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof scenariosList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -219,14 +234,18 @@ export function useScenariosList<TData = Awaited<ReturnType<typeof scenariosList
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns summaries of the scenarios of the current user, newest first, without configs and without pagination.
+ * @summary List scenarios
+ */
 export function useScenariosList<TData = Awaited<ReturnType<typeof scenariosList>>, TError = ErrorType<GlobalErrorResponseOutput>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof scenariosList>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * Returns summaries of the scenarios of the current user, newest first, without configs and without pagination.
  * @summary List scenarios
  */
-
 export function useScenariosList<TData = Awaited<ReturnType<typeof scenariosList>>, TError = ErrorType<GlobalErrorResponseOutput>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof scenariosList>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
@@ -300,6 +319,10 @@ export type ScenariosGetQueryResult = NonNullable<Awaited<ReturnType<typeof scen
 export type ScenariosGetQueryError = ErrorType<GlobalErrorResponseOutput>
 
 
+/**
+ * Returns the scenario with its config. The config is returned unmasked, including header values, so that the owner can edit and save it again.
+ * @summary Get a scenario
+ */
 export function useScenariosGet<TData = Awaited<ReturnType<typeof scenariosGet>>, TError = ErrorType<GlobalErrorResponseOutput>>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof scenariosGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -310,6 +333,10 @@ export function useScenariosGet<TData = Awaited<ReturnType<typeof scenariosGet>>
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the scenario with its config. The config is returned unmasked, including header values, so that the owner can edit and save it again.
+ * @summary Get a scenario
+ */
 export function useScenariosGet<TData = Awaited<ReturnType<typeof scenariosGet>>, TError = ErrorType<GlobalErrorResponseOutput>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof scenariosGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -320,14 +347,18 @@ export function useScenariosGet<TData = Awaited<ReturnType<typeof scenariosGet>>
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the scenario with its config. The config is returned unmasked, including header values, so that the owner can edit and save it again.
+ * @summary Get a scenario
+ */
 export function useScenariosGet<TData = Awaited<ReturnType<typeof scenariosGet>>, TError = ErrorType<GlobalErrorResponseOutput>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof scenariosGet>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * Returns the scenario with its config. The config is returned unmasked, including header values, so that the owner can edit and save it again.
  * @summary Get a scenario
  */
-
 export function useScenariosGet<TData = Awaited<ReturnType<typeof scenariosGet>>, TError = ErrorType<GlobalErrorResponseOutput>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof scenariosGet>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
@@ -360,25 +391,11 @@ export const getScenariosReplaceUrl = (id: string,) => {
 export const scenariosReplace = async (id: string,
     replaceScenarioDto: ReplaceScenarioDto, options?: Parameters<typeof orvalFetch>[1]): Promise<ScenarioResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return orvalFetch<ScenarioResponseDto>(getScenariosReplaceUrl(id),
+  return orvalFetch<ScenarioResponseDto>(getScenariosReplaceUrl(id),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(replaceScenarioDto)
   }
 );}
@@ -422,6 +439,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ScenariosReplaceMutationVariables = {id: string;data: ReplaceScenarioDto}
 
     /**
+ * Replaces the name and the config of the scenario. The config is validated with the same rules as starting a scenario test run. The id and creation time stay the same. The config is returned unmasked, including header values, so that the owner can edit and save it again.
  * @summary Replace a scenario
  */
 export const useScenariosReplace = <TError = ErrorType<GlobalErrorResponseOutput>,
@@ -496,6 +514,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ScenariosDeleteMutationVariables = {id: string}
 
     /**
+ * Deletes the scenario of the current user.
  * @summary Delete a scenario
  */
 export const useScenariosDelete = <TError = ErrorType<GlobalErrorResponseOutput>,

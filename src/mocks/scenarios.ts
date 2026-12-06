@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw';
-import { z } from 'zod';
 
 import type { ScenarioResponseDto } from '@/api/generated/model';
+import { ScenariosCreateBody } from '@/api/generated/zod/scenarios/scenarios.zod';
 
 import { coreError } from './core-error';
 
@@ -54,34 +54,6 @@ export const taskLifecycleScenario: ScenarioResponseDto = {
     },
 };
 
-const bodySchema = z.object({
-    name: z.string().min(1).max(255),
-    config: z.object({
-        steps: z
-            .array(
-                z.object({
-                    target: z.object({
-                        method: z.enum([
-                            'GET',
-                            'POST',
-                            'PUT',
-                            'PATCH',
-                            'DELETE',
-                            'HEAD',
-                            'OPTIONS',
-                        ]),
-                        url: z.string(),
-                        headers: z.record(z.string(), z.string()).optional(),
-                        body: z.string().optional(),
-                    }),
-                    extract: z.array(z.object({ name: z.string(), path: z.string() })).optional(),
-                }),
-            )
-            .min(1)
-            .max(50),
-    }),
-});
-
 const scenarios = new Map<string, ScenarioResponseDto>();
 
 export function mockScenarioLink(id: string | null) {
@@ -109,7 +81,7 @@ export const scenarioHandlers = [
         return scenario ? HttpResponse.json(scenario) : notFound();
     }),
     http.post('*/v1/scenarios', async ({ request }) => {
-        const parsed = bodySchema.safeParse(await request.json());
+        const parsed = ScenariosCreateBody.safeParse(await request.json());
         if (!parsed.success) {
             return invalid();
         }
@@ -129,7 +101,7 @@ export const scenarioHandlers = [
         if (!existing) {
             return notFound();
         }
-        const parsed = bodySchema.safeParse(await request.json());
+        const parsed = ScenariosCreateBody.safeParse(await request.json());
         if (!parsed.success) {
             return invalid();
         }

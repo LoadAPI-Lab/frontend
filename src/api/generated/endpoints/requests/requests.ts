@@ -28,6 +28,26 @@ import type { ErrorType } from '../../../fetcher';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, value]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 
 export const getRequestsSendUrl = () => {
 
@@ -43,25 +63,11 @@ export const getRequestsSendUrl = () => {
  */
 export const requestsSend = async (sendRequestDto: SendRequestDto, options?: Parameters<typeof orvalFetch>[1]): Promise<SendRequestResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return orvalFetch<SendRequestResponseDto>(getRequestsSendUrl(),
+  return orvalFetch<SendRequestResponseDto>(getRequestsSendUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(sendRequestDto)
   }
 );}
@@ -105,6 +111,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RequestsSendMutationVariables = {data: SendRequestDto}
 
     /**
+ * Sends one HTTP request to the target on behalf of the current user and returns the response. Nothing is stored. Only the given headers are sent; redirects are not followed. The request body is at most 1048576 bytes in UTF-8 and not allowed for GET and HEAD. The response body is read up to 1048576 bytes and returned as text for text content types; other content types are marked as binary without a body. Network errors of the target are returned with status 200 and kind "error"; responses of the target with any status are returned with kind "response". The timeout is set by SINGLE_REQUEST_TIMEOUT_MS and covers connecting, headers and body. Targets in private, loopback, link-local and other internal networks are rejected with 400 REQUEST.TARGET_NOT_ALLOWED unless OUTBOUND_ALLOW_PRIVATE_NETWORKS is enabled or the host is listed in OUTBOUND_ALLOWED_HOSTS.
  * @summary Send a single HTTP request
  */
 export const useRequestsSend = <TError = ErrorType<GlobalErrorResponseOutput>,

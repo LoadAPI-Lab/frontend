@@ -2,6 +2,7 @@ import { Lock } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { AuthEditor } from '@/components/shared/auth-editor';
 import { JsonBodyEditor } from '@/components/shared/json-body-editor';
 import { KeyValueEditor } from '@/components/shared/key-value-editor';
 import { Button } from '@/components/ui/button';
@@ -10,8 +11,6 @@ import { Input } from '@/components/ui/input';
 import { Tabs } from '@/components/ui/tabs';
 import { cn } from '@/lib/cn';
 import { headerCount, paramCount, type RequestDraft } from '@/lib/request-draft';
-
-import { AuthEditor } from './auth-editor';
 
 export interface RequestCardProps {
     draft: RequestDraft;

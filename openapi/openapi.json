@@ -11,7 +11,9 @@
                         "description": "The service is healthy",
                         "content": {
                             "application/json": {
-                                "schema": { "$ref": "#/components/schemas/HealthResponse" }
+                                "schema": {
+                                    "$ref": "#/components/schemas/HealthResponse"
+                                }
                             }
                         }
                     },
@@ -40,7 +42,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.361Z",
+                                            "timestamp": "2026-12-06T01:07:37.464Z",
                                             "service": "core"
                                         }
                                     }
@@ -73,7 +75,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.361Z",
+                                            "timestamp": "2026-12-06T01:07:37.464Z",
                                             "service": "core"
                                         }
                                     }
@@ -106,7 +108,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.361Z",
+                                            "timestamp": "2026-12-06T01:07:37.463Z",
                                             "service": "core"
                                         }
                                     }
@@ -115,7 +117,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "Check service health",
                 "tags": ["Health"]
             }
@@ -142,7 +148,9 @@
                     "required": true,
                     "content": {
                         "application/json": {
-                            "schema": { "$ref": "#/components/schemas/StartTestRunDto" }
+                            "schema": {
+                                "$ref": "#/components/schemas/StartTestRunDto"
+                            }
                         }
                     }
                 },
@@ -151,7 +159,9 @@
                         "description": "The test run was created and enqueued, or the run previously started with the same Idempotency-Key",
                         "content": {
                             "application/json": {
-                                "schema": { "$ref": "#/components/schemas/StartTestRunResponseDto" }
+                                "schema": {
+                                    "$ref": "#/components/schemas/StartTestRunResponseDto"
+                                }
                             }
                         }
                     },
@@ -180,7 +190,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.561Z",
+                                            "timestamp": "2026-12-06T01:07:37.626Z",
                                             "service": "core"
                                         }
                                     }
@@ -213,7 +223,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.632Z",
                                             "service": "core"
                                         }
                                     }
@@ -246,7 +256,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.561Z",
+                                            "timestamp": "2026-12-06T01:07:37.626Z",
                                             "service": "core"
                                         }
                                     }
@@ -279,7 +289,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.632Z",
                                             "service": "core"
                                         }
                                     }
@@ -312,7 +322,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.561Z",
+                                            "timestamp": "2026-12-06T01:07:37.626Z",
                                             "service": "core"
                                         }
                                     }
@@ -321,7 +331,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "Start a test run",
                 "tags": ["Test runs"]
             },
@@ -334,14 +348,21 @@
                         "required": false,
                         "in": "query",
                         "description": "Page size",
-                        "schema": { "minimum": 1, "maximum": 100, "default": 20, "type": "integer" }
+                        "schema": {
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20,
+                            "type": "integer"
+                        }
                     },
                     {
                         "name": "cursor",
                         "required": false,
                         "in": "query",
                         "description": "Opaque cursor from the previous page",
-                        "schema": { "type": "string" }
+                        "schema": {
+                            "type": "string"
+                        }
                     },
                     {
                         "name": "status",
@@ -369,7 +390,9 @@
                         "description": "A page of test runs",
                         "content": {
                             "application/json": {
-                                "schema": { "$ref": "#/components/schemas/ListTestRunsResponseDto" }
+                                "schema": {
+                                    "$ref": "#/components/schemas/ListTestRunsResponseDto"
+                                }
                             }
                         }
                     },
@@ -398,7 +421,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.627Z",
                                             "service": "core"
                                         }
                                     }
@@ -431,7 +454,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.632Z",
                                             "service": "core"
                                         }
                                     }
@@ -464,7 +487,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.632Z",
                                             "service": "core"
                                         }
                                     }
@@ -473,7 +496,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "List test runs",
                 "tags": ["Test runs"]
             }
@@ -500,7 +527,9 @@
                         "description": "The test run",
                         "content": {
                             "application/json": {
-                                "schema": { "$ref": "#/components/schemas/TestRunResponseDto" }
+                                "schema": {
+                                    "$ref": "#/components/schemas/TestRunResponseDto"
+                                }
                             }
                         }
                     },
@@ -529,7 +558,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.627Z",
                                             "service": "core"
                                         }
                                     }
@@ -562,7 +591,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.632Z",
                                             "service": "core"
                                         }
                                     }
@@ -595,7 +624,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.627Z",
                                             "service": "core"
                                         }
                                     }
@@ -628,7 +657,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.632Z",
                                             "service": "core"
                                         }
                                     }
@@ -637,7 +666,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "Get a test run",
                 "tags": ["Test runs"]
             }
@@ -676,7 +709,9 @@
                         "description": "The new test run was created and enqueued, or the run previously started with the same Idempotency-Key",
                         "content": {
                             "application/json": {
-                                "schema": { "$ref": "#/components/schemas/StartTestRunResponseDto" }
+                                "schema": {
+                                    "$ref": "#/components/schemas/StartTestRunResponseDto"
+                                }
                             }
                         }
                     },
@@ -705,7 +740,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.627Z",
                                             "service": "core"
                                         }
                                     }
@@ -738,7 +773,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.632Z",
                                             "service": "core"
                                         }
                                     }
@@ -771,7 +806,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.627Z",
                                             "service": "core"
                                         }
                                     }
@@ -804,7 +839,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.627Z",
                                             "service": "core"
                                         }
                                     }
@@ -837,7 +872,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.632Z",
                                             "service": "core"
                                         }
                                     }
@@ -870,7 +905,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.627Z",
                                             "service": "core"
                                         }
                                     }
@@ -879,7 +914,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "Re-run a test run",
                 "tags": ["Test runs"]
             }
@@ -906,7 +945,9 @@
                         "description": "The stop was requested",
                         "content": {
                             "application/json": {
-                                "schema": { "$ref": "#/components/schemas/StopTestRunResponseDto" }
+                                "schema": {
+                                    "$ref": "#/components/schemas/StopTestRunResponseDto"
+                                }
                             }
                         }
                     },
@@ -935,7 +976,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.627Z",
                                             "service": "core"
                                         }
                                     }
@@ -968,7 +1009,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.632Z",
                                             "service": "core"
                                         }
                                     }
@@ -1001,7 +1042,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.627Z",
                                             "service": "core"
                                         }
                                     }
@@ -1034,7 +1075,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.632Z",
                                             "service": "core"
                                         }
                                     }
@@ -1067,7 +1108,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.632Z",
                                             "service": "core"
                                         }
                                     }
@@ -1076,7 +1117,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "Stop a test run",
                 "tags": ["Test runs"]
             }
@@ -1124,7 +1169,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.632Z",
                                             "service": "core"
                                         }
                                     }
@@ -1157,7 +1202,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.632Z",
                                             "service": "core"
                                         }
                                     }
@@ -1190,7 +1235,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.632Z",
                                             "service": "core"
                                         }
                                     }
@@ -1223,7 +1268,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.562Z",
+                                            "timestamp": "2026-12-06T01:07:37.632Z",
                                             "service": "core"
                                         }
                                     }
@@ -1232,7 +1277,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "Stream live metrics of a test run",
                 "tags": ["Test runs"]
             }
@@ -1247,7 +1296,9 @@
                         "description": "The current user",
                         "content": {
                             "application/json": {
-                                "schema": { "$ref": "#/components/schemas/CurrentUserResponseDto" }
+                                "schema": {
+                                    "$ref": "#/components/schemas/CurrentUserResponseDto"
+                                }
                             }
                         }
                     },
@@ -1276,7 +1327,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.470Z",
+                                            "timestamp": "2026-12-06T01:07:37.558Z",
                                             "service": "core"
                                         }
                                     }
@@ -1309,7 +1360,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.469Z",
+                                            "timestamp": "2026-12-06T01:07:37.558Z",
                                             "service": "core"
                                         }
                                     }
@@ -1342,7 +1393,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.470Z",
+                                            "timestamp": "2026-12-06T01:07:37.558Z",
                                             "service": "core"
                                         }
                                     }
@@ -1351,7 +1402,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "Get the current user",
                 "tags": ["Users"]
             }
@@ -1362,7 +1417,9 @@
                 "operationId": "AuthController_refresh_v1",
                 "parameters": [],
                 "responses": {
-                    "204": { "description": "New auth cookies were set" },
+                    "204": {
+                        "description": "New auth cookies were set"
+                    },
                     "401": {
                         "description": "The session is invalid or has expired, sign in again",
                         "content": {
@@ -1388,7 +1445,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.495Z",
+                                            "timestamp": "2026-12-06T01:07:37.572Z",
                                             "service": "core"
                                         }
                                     }
@@ -1421,7 +1478,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.495Z",
+                                            "timestamp": "2026-12-06T01:07:37.572Z",
                                             "service": "core"
                                         }
                                     }
@@ -1454,7 +1511,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.495Z",
+                                            "timestamp": "2026-12-06T01:07:37.573Z",
                                             "service": "core"
                                         }
                                     }
@@ -1463,7 +1520,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "Refresh the session",
                 "tags": ["Auth"]
             }
@@ -1474,7 +1535,9 @@
                 "operationId": "AuthController_logout_v1",
                 "parameters": [],
                 "responses": {
-                    "204": { "description": "The auth cookies were cleared" },
+                    "204": {
+                        "description": "The auth cookies were cleared"
+                    },
                     "401": {
                         "description": "Authentication is required",
                         "content": {
@@ -1500,7 +1563,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.495Z",
+                                            "timestamp": "2026-12-06T01:07:37.573Z",
                                             "service": "core"
                                         }
                                     }
@@ -1533,7 +1596,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.495Z",
+                                            "timestamp": "2026-12-06T01:07:37.573Z",
                                             "service": "core"
                                         }
                                     }
@@ -1566,7 +1629,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.495Z",
+                                            "timestamp": "2026-12-06T01:07:37.573Z",
                                             "service": "core"
                                         }
                                     }
@@ -1575,7 +1638,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "Sign out",
                 "tags": ["Auth"]
             }
@@ -1621,7 +1688,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.498Z",
+                                            "timestamp": "2026-12-06T01:07:37.574Z",
                                             "service": "core"
                                         }
                                     }
@@ -1654,7 +1721,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.498Z",
+                                            "timestamp": "2026-12-06T01:07:37.574Z",
                                             "service": "core"
                                         }
                                     }
@@ -1663,7 +1730,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "List OAuth providers",
                 "tags": ["OAuth"]
             }
@@ -1714,7 +1785,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.498Z",
+                                            "timestamp": "2026-12-06T01:07:37.574Z",
                                             "service": "core"
                                         }
                                     }
@@ -1747,7 +1818,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.498Z",
+                                            "timestamp": "2026-12-06T01:07:37.574Z",
                                             "service": "core"
                                         }
                                     }
@@ -1756,7 +1827,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "Start OAuth sign-in",
                 "tags": ["OAuth"]
             }
@@ -1807,7 +1882,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.498Z",
+                                            "timestamp": "2026-12-06T01:07:37.574Z",
                                             "service": "core"
                                         }
                                     }
@@ -1840,7 +1915,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.498Z",
+                                            "timestamp": "2026-12-06T01:07:37.574Z",
                                             "service": "core"
                                         }
                                     }
@@ -1849,7 +1924,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "Finish OAuth sign-in",
                 "tags": ["OAuth"]
             }
@@ -1863,7 +1942,9 @@
                     "required": true,
                     "content": {
                         "application/json": {
-                            "schema": { "$ref": "#/components/schemas/ImportApiSpecDto" }
+                            "schema": {
+                                "$ref": "#/components/schemas/ImportApiSpecDto"
+                            }
                         }
                     }
                 },
@@ -1872,7 +1953,9 @@
                         "description": "The spec was imported",
                         "content": {
                             "application/json": {
-                                "schema": { "$ref": "#/components/schemas/ApiSpecResponseDto" }
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSpecResponseDto"
+                                }
                             }
                         }
                     },
@@ -1909,7 +1992,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.451Z",
+                                            "timestamp": "2026-12-06T01:07:37.543Z",
                                             "service": "core"
                                         }
                                     }
@@ -1942,7 +2025,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.453Z",
+                                            "timestamp": "2026-12-06T01:07:37.544Z",
                                             "service": "core"
                                         }
                                     }
@@ -1975,7 +2058,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.451Z",
+                                            "timestamp": "2026-12-06T01:07:37.543Z",
                                             "service": "core"
                                         }
                                     }
@@ -2008,7 +2091,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.453Z",
+                                            "timestamp": "2026-12-06T01:07:37.544Z",
                                             "service": "core"
                                         }
                                     }
@@ -2017,7 +2100,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "Import an OpenAPI document",
                 "tags": ["API specs"]
             },
@@ -2030,7 +2117,9 @@
                         "description": "The spec summaries",
                         "content": {
                             "application/json": {
-                                "schema": { "$ref": "#/components/schemas/ApiSpecListResponseDto" }
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSpecListResponseDto"
+                                }
                             }
                         }
                     },
@@ -2059,7 +2148,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.453Z",
+                                            "timestamp": "2026-12-06T01:07:37.544Z",
                                             "service": "core"
                                         }
                                     }
@@ -2092,7 +2181,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.453Z",
+                                            "timestamp": "2026-12-06T01:07:37.544Z",
                                             "service": "core"
                                         }
                                     }
@@ -2101,7 +2190,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "List API specs",
                 "tags": ["API specs"]
             }
@@ -2128,7 +2221,9 @@
                         "description": "The spec",
                         "content": {
                             "application/json": {
-                                "schema": { "$ref": "#/components/schemas/ApiSpecResponseDto" }
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSpecResponseDto"
+                                }
                             }
                         }
                     },
@@ -2157,7 +2252,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.452Z",
+                                            "timestamp": "2026-12-06T01:07:37.544Z",
                                             "service": "core"
                                         }
                                     }
@@ -2190,7 +2285,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.453Z",
+                                            "timestamp": "2026-12-06T01:07:37.544Z",
                                             "service": "core"
                                         }
                                     }
@@ -2223,7 +2318,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.452Z",
+                                            "timestamp": "2026-12-06T01:07:37.544Z",
                                             "service": "core"
                                         }
                                     }
@@ -2256,7 +2351,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.453Z",
+                                            "timestamp": "2026-12-06T01:07:37.544Z",
                                             "service": "core"
                                         }
                                     }
@@ -2265,7 +2360,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "Get an API spec",
                 "tags": ["API specs"]
             },
@@ -2289,7 +2388,9 @@
                     "required": true,
                     "content": {
                         "application/json": {
-                            "schema": { "$ref": "#/components/schemas/RenameApiSpecDto" }
+                            "schema": {
+                                "$ref": "#/components/schemas/RenameApiSpecDto"
+                            }
                         }
                     }
                 },
@@ -2329,7 +2430,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.452Z",
+                                            "timestamp": "2026-12-06T01:07:37.544Z",
                                             "service": "core"
                                         }
                                     }
@@ -2362,7 +2463,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.453Z",
+                                            "timestamp": "2026-12-06T01:07:37.544Z",
                                             "service": "core"
                                         }
                                     }
@@ -2395,7 +2496,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.452Z",
+                                            "timestamp": "2026-12-06T01:07:37.544Z",
                                             "service": "core"
                                         }
                                     }
@@ -2428,7 +2529,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.453Z",
+                                            "timestamp": "2026-12-06T01:07:37.544Z",
                                             "service": "core"
                                         }
                                     }
@@ -2437,7 +2538,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "Rename an API spec",
                 "tags": ["API specs"]
             },
@@ -2461,7 +2566,9 @@
                     "required": true,
                     "content": {
                         "application/json": {
-                            "schema": { "$ref": "#/components/schemas/UpdateApiSpecContentDto" }
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateApiSpecContentDto"
+                            }
                         }
                     }
                 },
@@ -2509,7 +2616,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.452Z",
+                                            "timestamp": "2026-12-06T01:07:37.544Z",
                                             "service": "core"
                                         }
                                     }
@@ -2542,7 +2649,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.453Z",
+                                            "timestamp": "2026-12-06T01:07:37.544Z",
                                             "service": "core"
                                         }
                                     }
@@ -2575,7 +2682,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.452Z",
+                                            "timestamp": "2026-12-06T01:07:37.544Z",
                                             "service": "core"
                                         }
                                     }
@@ -2608,7 +2715,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.452Z",
+                                            "timestamp": "2026-12-06T01:07:37.544Z",
                                             "service": "core"
                                         }
                                     }
@@ -2641,7 +2748,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.453Z",
+                                            "timestamp": "2026-12-06T01:07:37.544Z",
                                             "service": "core"
                                         }
                                     }
@@ -2650,7 +2757,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "Replace the content of an API spec",
                 "tags": ["API specs"]
             },
@@ -2671,7 +2782,9 @@
                     }
                 ],
                 "responses": {
-                    "204": { "description": "The spec was deleted" },
+                    "204": {
+                        "description": "The spec was deleted"
+                    },
                     "400": {
                         "description": "Input data failed validation",
                         "content": {
@@ -2697,7 +2810,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.453Z",
+                                            "timestamp": "2026-12-06T01:07:37.544Z",
                                             "service": "core"
                                         }
                                     }
@@ -2730,7 +2843,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.453Z",
+                                            "timestamp": "2026-12-06T01:07:37.544Z",
                                             "service": "core"
                                         }
                                     }
@@ -2763,7 +2876,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.453Z",
+                                            "timestamp": "2026-12-06T01:07:37.544Z",
                                             "service": "core"
                                         }
                                     }
@@ -2796,7 +2909,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.453Z",
+                                            "timestamp": "2026-12-06T01:07:37.544Z",
                                             "service": "core"
                                         }
                                     }
@@ -2805,7 +2918,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "Delete an API spec",
                 "tags": ["API specs"]
             }
@@ -2819,7 +2936,9 @@
                     "required": true,
                     "content": {
                         "application/json": {
-                            "schema": { "$ref": "#/components/schemas/SendRequestDto" }
+                            "schema": {
+                                "$ref": "#/components/schemas/SendRequestDto"
+                            }
                         }
                     }
                 },
@@ -2828,7 +2947,9 @@
                         "description": "The response of the target, or the network error that prevented it",
                         "content": {
                             "application/json": {
-                                "schema": { "$ref": "#/components/schemas/SendRequestResponseDto" },
+                                "schema": {
+                                    "$ref": "#/components/schemas/SendRequestResponseDto"
+                                },
                                 "examples": {
                                     "response": {
                                         "summary": "The target responded",
@@ -2901,7 +3022,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.537Z",
+                                            "timestamp": "2026-12-06T01:07:37.606Z",
                                             "service": "core"
                                         }
                                     }
@@ -2934,7 +3055,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.537Z",
+                                            "timestamp": "2026-12-06T01:07:37.607Z",
                                             "service": "core"
                                         }
                                     }
@@ -2967,7 +3088,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.537Z",
+                                            "timestamp": "2026-12-06T01:07:37.606Z",
                                             "service": "core"
                                         }
                                     }
@@ -3000,7 +3121,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.537Z",
+                                            "timestamp": "2026-12-06T01:07:37.607Z",
                                             "service": "core"
                                         }
                                     }
@@ -3009,7 +3130,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "Send a single HTTP request",
                 "tags": ["Requests"]
             }
@@ -3023,7 +3148,9 @@
                     "required": true,
                     "content": {
                         "application/json": {
-                            "schema": { "$ref": "#/components/schemas/CreateScenarioDto" }
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateScenarioDto"
+                            }
                         }
                     }
                 },
@@ -3032,7 +3159,9 @@
                         "description": "The scenario was created",
                         "content": {
                             "application/json": {
-                                "schema": { "$ref": "#/components/schemas/ScenarioResponseDto" }
+                                "schema": {
+                                    "$ref": "#/components/schemas/ScenarioResponseDto"
+                                }
                             }
                         }
                     },
@@ -3061,7 +3190,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.543Z",
+                                            "timestamp": "2026-12-06T01:07:37.614Z",
                                             "service": "core"
                                         }
                                     }
@@ -3094,7 +3223,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.544Z",
+                                            "timestamp": "2026-12-06T01:07:37.615Z",
                                             "service": "core"
                                         }
                                     }
@@ -3127,7 +3256,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.544Z",
+                                            "timestamp": "2026-12-06T01:07:37.615Z",
                                             "service": "core"
                                         }
                                     }
@@ -3136,7 +3265,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "Create a scenario",
                 "tags": ["Scenarios"]
             },
@@ -3149,7 +3282,9 @@
                         "description": "The scenario summaries",
                         "content": {
                             "application/json": {
-                                "schema": { "$ref": "#/components/schemas/ScenarioListResponseDto" }
+                                "schema": {
+                                    "$ref": "#/components/schemas/ScenarioListResponseDto"
+                                }
                             }
                         }
                     },
@@ -3178,7 +3313,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.544Z",
+                                            "timestamp": "2026-12-06T01:07:37.615Z",
                                             "service": "core"
                                         }
                                     }
@@ -3211,7 +3346,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.544Z",
+                                            "timestamp": "2026-12-06T01:07:37.615Z",
                                             "service": "core"
                                         }
                                     }
@@ -3220,7 +3355,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "List scenarios",
                 "tags": ["Scenarios"]
             }
@@ -3247,7 +3386,9 @@
                         "description": "The scenario",
                         "content": {
                             "application/json": {
-                                "schema": { "$ref": "#/components/schemas/ScenarioResponseDto" }
+                                "schema": {
+                                    "$ref": "#/components/schemas/ScenarioResponseDto"
+                                }
                             }
                         }
                     },
@@ -3276,7 +3417,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.544Z",
+                                            "timestamp": "2026-12-06T01:07:37.614Z",
                                             "service": "core"
                                         }
                                     }
@@ -3309,7 +3450,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.544Z",
+                                            "timestamp": "2026-12-06T01:07:37.615Z",
                                             "service": "core"
                                         }
                                     }
@@ -3342,7 +3483,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.544Z",
+                                            "timestamp": "2026-12-06T01:07:37.614Z",
                                             "service": "core"
                                         }
                                     }
@@ -3375,7 +3516,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.544Z",
+                                            "timestamp": "2026-12-06T01:07:37.615Z",
                                             "service": "core"
                                         }
                                     }
@@ -3384,7 +3525,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "Get a scenario",
                 "tags": ["Scenarios"]
             },
@@ -3408,7 +3553,9 @@
                     "required": true,
                     "content": {
                         "application/json": {
-                            "schema": { "$ref": "#/components/schemas/ReplaceScenarioDto" }
+                            "schema": {
+                                "$ref": "#/components/schemas/ReplaceScenarioDto"
+                            }
                         }
                     }
                 },
@@ -3417,7 +3564,9 @@
                         "description": "The scenario was replaced",
                         "content": {
                             "application/json": {
-                                "schema": { "$ref": "#/components/schemas/ScenarioResponseDto" }
+                                "schema": {
+                                    "$ref": "#/components/schemas/ScenarioResponseDto"
+                                }
                             }
                         }
                     },
@@ -3446,7 +3595,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.544Z",
+                                            "timestamp": "2026-12-06T01:07:37.614Z",
                                             "service": "core"
                                         }
                                     }
@@ -3479,7 +3628,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.544Z",
+                                            "timestamp": "2026-12-06T01:07:37.615Z",
                                             "service": "core"
                                         }
                                     }
@@ -3512,7 +3661,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.544Z",
+                                            "timestamp": "2026-12-06T01:07:37.614Z",
                                             "service": "core"
                                         }
                                     }
@@ -3545,7 +3694,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.544Z",
+                                            "timestamp": "2026-12-06T01:07:37.615Z",
                                             "service": "core"
                                         }
                                     }
@@ -3554,7 +3703,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "Replace a scenario",
                 "tags": ["Scenarios"]
             },
@@ -3575,7 +3728,9 @@
                     }
                 ],
                 "responses": {
-                    "204": { "description": "The scenario was deleted" },
+                    "204": {
+                        "description": "The scenario was deleted"
+                    },
                     "400": {
                         "description": "Input data failed validation",
                         "content": {
@@ -3601,7 +3756,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.544Z",
+                                            "timestamp": "2026-12-06T01:07:37.615Z",
                                             "service": "core"
                                         }
                                     }
@@ -3634,7 +3789,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.544Z",
+                                            "timestamp": "2026-12-06T01:07:37.615Z",
                                             "service": "core"
                                         }
                                     }
@@ -3667,7 +3822,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.544Z",
+                                            "timestamp": "2026-12-06T01:07:37.615Z",
                                             "service": "core"
                                         }
                                     }
@@ -3700,7 +3855,7 @@
                                                 "method": "POST",
                                                 "ip": "127.0.0.1"
                                             },
-                                            "timestamp": "2026-11-16T11:43:42.544Z",
+                                            "timestamp": "2026-12-06T01:07:37.615Z",
                                             "service": "core"
                                         }
                                     }
@@ -3709,7 +3864,11 @@
                         }
                     }
                 },
-                "security": [{ "access_token": [] }],
+                "security": [
+                    {
+                        "access_token": []
+                    }
+                ],
                 "summary": "Delete a scenario",
                 "tags": ["Scenarios"]
             }
@@ -3722,10 +3881,19 @@
         "contact": {}
     },
     "tags": [],
-    "servers": [{ "url": "http://localhost:3001", "description": "Local" }],
+    "servers": [
+        {
+            "url": "http://localhost:3001",
+            "description": "Local"
+        }
+    ],
     "components": {
         "securitySchemes": {
-            "access_token": { "type": "apiKey", "in": "cookie", "name": "access_token" }
+            "access_token": {
+                "type": "apiKey",
+                "in": "cookie",
+                "name": "access_token"
+            }
         },
         "schemas": {
             "HealthResponse": {
@@ -3744,7 +3912,10 @@
                     {
                         "type": "object",
                         "properties": {
-                            "type": { "type": "string", "enum": ["single"] },
+                            "type": {
+                                "type": "string",
+                                "enum": ["single"]
+                            },
                             "config": {
                                 "type": "object",
                                 "properties": {
@@ -3763,18 +3934,30 @@
                                                     "OPTIONS"
                                                 ]
                                             },
-                                            "url": { "type": "string" },
+                                            "url": {
+                                                "type": "string"
+                                            },
                                             "headers": {
                                                 "type": "object",
-                                                "additionalProperties": { "type": "string" }
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
                                             },
-                                            "body": { "type": "string" }
+                                            "body": {
+                                                "type": "string"
+                                            }
                                         },
                                         "required": ["method", "url"]
                                     },
-                                    "targetRps": { "type": "number" },
-                                    "durationSeconds": { "type": "number" },
-                                    "rampUpSeconds": { "type": "number" }
+                                    "targetRps": {
+                                        "type": "number"
+                                    },
+                                    "durationSeconds": {
+                                        "type": "number"
+                                    },
+                                    "rampUpSeconds": {
+                                        "type": "number"
+                                    }
                                 },
                                 "required": ["target", "targetRps", "durationSeconds"]
                             }
@@ -3784,7 +3967,10 @@
                     {
                         "type": "object",
                         "properties": {
-                            "type": { "type": "string", "enum": ["scenario"] },
+                            "type": {
+                                "type": "string",
+                                "enum": ["scenario"]
+                            },
                             "config": {
                                 "type": "object",
                                 "properties": {
@@ -3810,14 +3996,18 @@
                                                                 "OPTIONS"
                                                             ]
                                                         },
-                                                        "url": { "type": "string" },
+                                                        "url": {
+                                                            "type": "string"
+                                                        },
                                                         "headers": {
                                                             "type": "object",
                                                             "additionalProperties": {
                                                                 "type": "string"
                                                             }
                                                         },
-                                                        "body": { "type": "string" }
+                                                        "body": {
+                                                            "type": "string"
+                                                        }
                                                     },
                                                     "required": ["method", "url"]
                                                 },
@@ -3841,6 +4031,72 @@
                                             },
                                             "required": ["target"]
                                         }
+                                    },
+                                    "auth": {
+                                        "oneOf": [
+                                            {
+                                                "type": "object",
+                                                "properties": {
+                                                    "kind": {
+                                                        "type": "string",
+                                                        "enum": ["none"]
+                                                    }
+                                                },
+                                                "required": ["kind"]
+                                            },
+                                            {
+                                                "type": "object",
+                                                "properties": {
+                                                    "kind": {
+                                                        "type": "string",
+                                                        "enum": ["bearer"]
+                                                    },
+                                                    "token": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    }
+                                                },
+                                                "required": ["kind", "token"]
+                                            },
+                                            {
+                                                "type": "object",
+                                                "properties": {
+                                                    "kind": {
+                                                        "type": "string",
+                                                        "enum": ["basic"]
+                                                    },
+                                                    "username": {
+                                                        "type": "string"
+                                                    },
+                                                    "password": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": ["kind", "username", "password"]
+                                            },
+                                            {
+                                                "type": "object",
+                                                "properties": {
+                                                    "kind": {
+                                                        "type": "string",
+                                                        "enum": ["apiKey"]
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "pattern": "^[\\w!#$%&'*+.^`|~-]+$"
+                                                    },
+                                                    "value": {
+                                                        "type": "string"
+                                                    },
+                                                    "location": {
+                                                        "type": "string",
+                                                        "enum": ["header", "query"]
+                                                    }
+                                                },
+                                                "required": ["kind", "name", "value", "location"]
+                                            }
+                                        ],
+                                        "description": "Auth applied to every step. A step header (or query parameter for an API key in the query) with the same name overrides it. Values may use {{variables}} extracted by steps; until they are extracted, steps run without auth"
                                     }
                                 },
                                 "required": ["steps"]
@@ -4057,7 +4313,10 @@
                                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                                 "description": "Saved scenario id"
                             },
-                            "name": { "type": "string", "description": "Current scenario name" }
+                            "name": {
+                                "type": "string",
+                                "description": "Current scenario name"
+                            }
                         },
                         "required": ["id", "name"]
                     },
@@ -4089,7 +4348,9 @@
                                             "headers": {
                                                 "description": "Request headers, secret header values are masked",
                                                 "type": "object",
-                                                "additionalProperties": { "type": "string" }
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
                                             },
                                             "body": {
                                                 "description": "Request body template",
@@ -4186,13 +4447,77 @@
                                             "required": ["target"]
                                         },
                                         "description": "Scenario steps in execution order"
+                                    },
+                                    "auth": {
+                                        "oneOf": [
+                                            {
+                                                "type": "object",
+                                                "properties": {
+                                                    "kind": {
+                                                        "type": "string",
+                                                        "enum": ["none"]
+                                                    }
+                                                },
+                                                "required": ["kind"]
+                                            },
+                                            {
+                                                "type": "object",
+                                                "properties": {
+                                                    "kind": {
+                                                        "type": "string",
+                                                        "enum": ["bearer"]
+                                                    },
+                                                    "token": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": ["kind", "token"]
+                                            },
+                                            {
+                                                "type": "object",
+                                                "properties": {
+                                                    "kind": {
+                                                        "type": "string",
+                                                        "enum": ["basic"]
+                                                    },
+                                                    "username": {
+                                                        "type": "string"
+                                                    },
+                                                    "password": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": ["kind", "username", "password"]
+                                            },
+                                            {
+                                                "type": "object",
+                                                "properties": {
+                                                    "kind": {
+                                                        "type": "string",
+                                                        "enum": ["apiKey"]
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "value": {
+                                                        "type": "string"
+                                                    },
+                                                    "location": {
+                                                        "type": "string",
+                                                        "enum": ["header", "query"]
+                                                    }
+                                                },
+                                                "required": ["kind", "name", "value", "location"]
+                                            }
+                                        ],
+                                        "description": "Auth applied to every step. A step header (or query parameter for an API key in the query) with the same name overrides it. Values may use {{variables}} extracted by steps; until they are extracted, steps run without auth"
                                     }
                                 },
                                 "required": ["steps"],
                                 "description": "Scenario test config"
                             }
                         ],
-                        "description": "Stored test config. Its shape follows `type`. Secret values are masked: secret header values become *** (Authorization keeps its scheme, e.g. \"Bearer ***\") and secret URL query parameter values become ***. Template placeholders such as {{accessToken}} are kept. Bodies are returned as stored"
+                        "description": "Stored test config. Its shape follows `type`. Secret values are masked: secret header values become *** (Authorization keeps its scheme, e.g. \"Bearer ***\") and secret URL query parameter values become ***. Scenario auth secrets (bearer token, basic password, API key value) become ***. Template placeholders such as {{accessToken}} are kept. Bodies are returned as stored"
                     },
                     "result": {
                         "anyOf": [
@@ -4468,7 +4793,10 @@
                         "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
                         "description": "Email address"
                     },
-                    "name": { "type": "string", "description": "Display name" },
+                    "name": {
+                        "type": "string",
+                        "description": "Display name"
+                    },
                     "avatarUrl": {
                         "description": "Avatar URL, absent when the user has none",
                         "type": "string"
@@ -4527,10 +4855,22 @@
                         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                         "description": "API spec id"
                     },
-                    "name": { "type": "string", "description": "Display name" },
-                    "title": { "type": "string", "description": "Document title" },
-                    "version": { "type": "string", "description": "Document version" },
-                    "description": { "description": "Document description", "type": "string" },
+                    "name": {
+                        "type": "string",
+                        "description": "Display name"
+                    },
+                    "title": {
+                        "type": "string",
+                        "description": "Document title"
+                    },
+                    "version": {
+                        "type": "string",
+                        "description": "Document version"
+                    },
+                    "description": {
+                        "description": "Document description",
+                        "type": "string"
+                    },
                     "createdAt": {
                         "type": "string",
                         "format": "date-time",
@@ -4568,7 +4908,9 @@
                                             "enum": {
                                                 "description": "Allowed values",
                                                 "type": "array",
-                                                "items": { "type": "string" }
+                                                "items": {
+                                                    "type": "string"
+                                                }
                                             },
                                             "description": {
                                                 "description": "Variable description",
@@ -4592,7 +4934,10 @@
                                     "type": "string",
                                     "description": "Stable endpoint id derived from the key"
                                 },
-                                "key": { "type": "string", "description": "\"METHOD path\"" },
+                                "key": {
+                                    "type": "string",
+                                    "description": "\"METHOD path\""
+                                },
                                 "method": {
                                     "type": "string",
                                     "enum": [
@@ -4606,10 +4951,22 @@
                                     ],
                                     "description": "HTTP method"
                                 },
-                                "path": { "type": "string", "description": "Path template" },
-                                "summary": { "type": "string" },
-                                "description": { "type": "string" },
-                                "tags": { "type": "array", "items": { "type": "string" } },
+                                "path": {
+                                    "type": "string",
+                                    "description": "Path template"
+                                },
+                                "summary": {
+                                    "type": "string"
+                                },
+                                "description": {
+                                    "type": "string"
+                                },
+                                "tags": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
                                 "deprecated": {
                                     "description": "Present only when the operation is deprecated",
                                     "type": "boolean",
@@ -4640,9 +4997,16 @@
                                             "schema": {
                                                 "type": "object",
                                                 "properties": {
-                                                    "type": { "type": "string" },
-                                                    "format": { "type": "string" },
-                                                    "enum": { "type": "array", "items": {} },
+                                                    "type": {
+                                                        "type": "string"
+                                                    },
+                                                    "format": {
+                                                        "type": "string"
+                                                    },
+                                                    "enum": {
+                                                        "type": "array",
+                                                        "items": {}
+                                                    },
                                                     "default": {},
                                                     "example": {}
                                                 },
@@ -4750,9 +5114,18 @@
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                             "description": "API spec id"
                         },
-                        "name": { "type": "string", "description": "Display name" },
-                        "title": { "type": "string", "description": "Document title" },
-                        "version": { "type": "string", "description": "Document version" },
+                        "name": {
+                            "type": "string",
+                            "description": "Display name"
+                        },
+                        "title": {
+                            "type": "string",
+                            "description": "Document title"
+                        },
+                        "version": {
+                            "type": "string",
+                            "description": "Document version"
+                        },
                         "endpointsCount": {
                             "type": "integer",
                             "minimum": 0,
@@ -4791,9 +5164,18 @@
                         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                         "description": "API spec id"
                     },
-                    "name": { "type": "string", "description": "Display name" },
-                    "title": { "type": "string", "description": "Document title" },
-                    "version": { "type": "string", "description": "Document version" },
+                    "name": {
+                        "type": "string",
+                        "description": "Display name"
+                    },
+                    "title": {
+                        "type": "string",
+                        "description": "Document title"
+                    },
+                    "version": {
+                        "type": "string",
+                        "description": "Document version"
+                    },
                     "endpointsCount": {
                         "type": "integer",
                         "minimum": 0,
@@ -4835,10 +5217,22 @@
                         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                         "description": "API spec id"
                     },
-                    "name": { "type": "string", "description": "Display name" },
-                    "title": { "type": "string", "description": "Document title" },
-                    "version": { "type": "string", "description": "Document version" },
-                    "description": { "description": "Document description", "type": "string" },
+                    "name": {
+                        "type": "string",
+                        "description": "Display name"
+                    },
+                    "title": {
+                        "type": "string",
+                        "description": "Document title"
+                    },
+                    "version": {
+                        "type": "string",
+                        "description": "Document version"
+                    },
+                    "description": {
+                        "description": "Document description",
+                        "type": "string"
+                    },
                     "createdAt": {
                         "type": "string",
                         "format": "date-time",
@@ -4876,7 +5270,9 @@
                                             "enum": {
                                                 "description": "Allowed values",
                                                 "type": "array",
-                                                "items": { "type": "string" }
+                                                "items": {
+                                                    "type": "string"
+                                                }
                                             },
                                             "description": {
                                                 "description": "Variable description",
@@ -4900,7 +5296,10 @@
                                     "type": "string",
                                     "description": "Stable endpoint id derived from the key"
                                 },
-                                "key": { "type": "string", "description": "\"METHOD path\"" },
+                                "key": {
+                                    "type": "string",
+                                    "description": "\"METHOD path\""
+                                },
                                 "method": {
                                     "type": "string",
                                     "enum": [
@@ -4914,10 +5313,22 @@
                                     ],
                                     "description": "HTTP method"
                                 },
-                                "path": { "type": "string", "description": "Path template" },
-                                "summary": { "type": "string" },
-                                "description": { "type": "string" },
-                                "tags": { "type": "array", "items": { "type": "string" } },
+                                "path": {
+                                    "type": "string",
+                                    "description": "Path template"
+                                },
+                                "summary": {
+                                    "type": "string"
+                                },
+                                "description": {
+                                    "type": "string"
+                                },
+                                "tags": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
                                 "deprecated": {
                                     "description": "Present only when the operation is deprecated",
                                     "type": "boolean",
@@ -4948,9 +5359,16 @@
                                             "schema": {
                                                 "type": "object",
                                                 "properties": {
-                                                    "type": { "type": "string" },
-                                                    "format": { "type": "string" },
-                                                    "enum": { "type": "array", "items": {} },
+                                                    "type": {
+                                                        "type": "string"
+                                                    },
+                                                    "format": {
+                                                        "type": "string"
+                                                    },
+                                                    "enum": {
+                                                        "type": "array",
+                                                        "items": {}
+                                                    },
                                                     "default": {},
                                                     "example": {}
                                                 },
@@ -5049,17 +5467,23 @@
                         "properties": {
                             "added": {
                                 "type": "array",
-                                "items": { "type": "string" },
+                                "items": {
+                                    "type": "string"
+                                },
                                 "description": "Keys of endpoints only in the new version, in new document order"
                             },
                             "changed": {
                                 "type": "array",
-                                "items": { "type": "string" },
+                                "items": {
+                                    "type": "string"
+                                },
                                 "description": "Keys of endpoints whose parameters, request body or responses changed, in new document order"
                             },
                             "removed": {
                                 "type": "array",
-                                "items": { "type": "string" },
+                                "items": {
+                                    "type": "string"
+                                },
                                 "description": "Keys of endpoints only in the previous version, in previous document order"
                             }
                         },
@@ -5085,9 +5509,18 @@
                         "type": "string",
                         "enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]
                     },
-                    "url": { "type": "string" },
-                    "headers": { "type": "object", "additionalProperties": { "type": "string" } },
-                    "body": { "type": "string" }
+                    "url": {
+                        "type": "string"
+                    },
+                    "headers": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        }
+                    },
+                    "body": {
+                        "type": "string"
+                    }
                 },
                 "required": ["method", "url"]
             },
@@ -5096,7 +5529,10 @@
                     {
                         "type": "object",
                         "properties": {
-                            "kind": { "type": "string", "enum": ["response"] },
+                            "kind": {
+                                "type": "string",
+                                "enum": ["response"]
+                            },
                             "status": {
                                 "type": "integer",
                                 "minimum": -9007199254740991,
@@ -5116,7 +5552,10 @@
                                             "type": "string",
                                             "description": "Header name as received"
                                         },
-                                        "value": { "type": "string", "description": "Header value" }
+                                        "value": {
+                                            "type": "string",
+                                            "description": "Header value"
+                                        }
                                     },
                                     "required": ["name", "value"]
                                 },
@@ -5153,7 +5592,10 @@
                     {
                         "type": "object",
                         "properties": {
-                            "kind": { "type": "string", "enum": ["error"] },
+                            "kind": {
+                                "type": "string",
+                                "enum": ["error"]
+                            },
                             "durationMs": {
                                 "type": "number",
                                 "minimum": 0,
@@ -5219,12 +5661,18 @@
                                                         "OPTIONS"
                                                     ]
                                                 },
-                                                "url": { "type": "string" },
+                                                "url": {
+                                                    "type": "string"
+                                                },
                                                 "headers": {
                                                     "type": "object",
-                                                    "additionalProperties": { "type": "string" }
+                                                    "additionalProperties": {
+                                                        "type": "string"
+                                                    }
                                                 },
-                                                "body": { "type": "string" }
+                                                "body": {
+                                                    "type": "string"
+                                                }
                                             },
                                             "required": ["method", "url"]
                                         },
@@ -5237,7 +5685,10 @@
                                                         "type": "string",
                                                         "pattern": "^\\w+$"
                                                     },
-                                                    "path": { "type": "string", "minLength": 1 }
+                                                    "path": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    }
                                                 },
                                                 "required": ["name", "path"]
                                             }
@@ -5245,6 +5696,72 @@
                                     },
                                     "required": ["target"]
                                 }
+                            },
+                            "auth": {
+                                "oneOf": [
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "kind": {
+                                                "type": "string",
+                                                "enum": ["none"]
+                                            }
+                                        },
+                                        "required": ["kind"]
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "kind": {
+                                                "type": "string",
+                                                "enum": ["bearer"]
+                                            },
+                                            "token": {
+                                                "type": "string",
+                                                "minLength": 1
+                                            }
+                                        },
+                                        "required": ["kind", "token"]
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "kind": {
+                                                "type": "string",
+                                                "enum": ["basic"]
+                                            },
+                                            "username": {
+                                                "type": "string"
+                                            },
+                                            "password": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": ["kind", "username", "password"]
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "kind": {
+                                                "type": "string",
+                                                "enum": ["apiKey"]
+                                            },
+                                            "name": {
+                                                "type": "string",
+                                                "pattern": "^[\\w!#$%&'*+.^`|~-]+$"
+                                            },
+                                            "value": {
+                                                "type": "string"
+                                            },
+                                            "location": {
+                                                "type": "string",
+                                                "enum": ["header", "query"]
+                                            }
+                                        },
+                                        "required": ["kind", "name", "value", "location"]
+                                    }
+                                ],
+                                "description": "Auth applied to every step. A step header (or query parameter for an API key in the query) with the same name overrides it. Values may use {{variables}} extracted by steps; until they are extracted, steps run without auth"
                             }
                         },
                         "required": ["steps"],
@@ -5260,31 +5777,45 @@
                                 "target": {
                                     "method": "POST",
                                     "url": "http://testserver:8080/auth/login",
-                                    "headers": { "Content-Type": "application/json" },
+                                    "headers": {
+                                        "Content-Type": "application/json"
+                                    },
                                     "body": "{\"email\":\"demo@example.com\",\"password\":\"demo-password\"}"
                                 },
-                                "extract": [{ "name": "token", "path": "accessToken" }]
+                                "extract": [
+                                    {
+                                        "name": "token",
+                                        "path": "accessToken"
+                                    }
+                                ]
                             },
                             {
                                 "target": {
                                     "method": "POST",
                                     "url": "http://testserver:8080/tasks",
                                     "headers": {
-                                        "Content-Type": "application/json",
-                                        "Authorization": "Bearer {{token}}"
+                                        "Content-Type": "application/json"
                                     },
                                     "body": "{\"title\":\"task-{{$uuid}}\",\"status\":\"todo\"}"
                                 },
-                                "extract": [{ "name": "taskId", "path": "data.id" }]
+                                "extract": [
+                                    {
+                                        "name": "taskId",
+                                        "path": "data.id"
+                                    }
+                                ]
                             },
                             {
                                 "target": {
                                     "method": "GET",
-                                    "url": "http://testserver:8080/tasks/{{taskId}}",
-                                    "headers": { "Authorization": "Bearer {{token}}" }
+                                    "url": "http://testserver:8080/tasks/{{taskId}}"
                                 }
                             }
-                        ]
+                        ],
+                        "auth": {
+                            "kind": "bearer",
+                            "token": "{{token}}"
+                        }
                     }
                 }
             },
@@ -5297,7 +5828,10 @@
                         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                         "description": "Scenario id"
                     },
-                    "name": { "type": "string", "description": "Display name" },
+                    "name": {
+                        "type": "string",
+                        "description": "Display name"
+                    },
                     "stepsCount": {
                         "type": "integer",
                         "exclusiveMinimum": true,
@@ -5348,7 +5882,9 @@
                                                 "headers": {
                                                     "description": "Request headers, returned unmasked",
                                                     "type": "object",
-                                                    "additionalProperties": { "type": "string" }
+                                                    "additionalProperties": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "body": {
                                                     "description": "Request body template",
@@ -5380,6 +5916,70 @@
                                     "required": ["target"]
                                 },
                                 "description": "Scenario steps in execution order"
+                            },
+                            "auth": {
+                                "oneOf": [
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "kind": {
+                                                "type": "string",
+                                                "enum": ["none"]
+                                            }
+                                        },
+                                        "required": ["kind"]
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "kind": {
+                                                "type": "string",
+                                                "enum": ["bearer"]
+                                            },
+                                            "token": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": ["kind", "token"]
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "kind": {
+                                                "type": "string",
+                                                "enum": ["basic"]
+                                            },
+                                            "username": {
+                                                "type": "string"
+                                            },
+                                            "password": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": ["kind", "username", "password"]
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "kind": {
+                                                "type": "string",
+                                                "enum": ["apiKey"]
+                                            },
+                                            "name": {
+                                                "type": "string"
+                                            },
+                                            "value": {
+                                                "type": "string"
+                                            },
+                                            "location": {
+                                                "type": "string",
+                                                "enum": ["header", "query"]
+                                            }
+                                        },
+                                        "required": ["kind", "name", "value", "location"]
+                                    }
+                                ],
+                                "description": "Auth applied to every step. A step header (or query parameter for an API key in the query) with the same name overrides it. Values may use {{variables}} extracted by steps; until they are extracted, steps run without auth"
                             }
                         },
                         "required": ["steps"],
@@ -5399,7 +5999,10 @@
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                             "description": "Scenario id"
                         },
-                        "name": { "type": "string", "description": "Display name" },
+                        "name": {
+                            "type": "string",
+                            "description": "Display name"
+                        },
                         "stepsCount": {
                             "type": "integer",
                             "exclusiveMinimum": true,
@@ -5458,12 +6061,18 @@
                                                         "OPTIONS"
                                                     ]
                                                 },
-                                                "url": { "type": "string" },
+                                                "url": {
+                                                    "type": "string"
+                                                },
                                                 "headers": {
                                                     "type": "object",
-                                                    "additionalProperties": { "type": "string" }
+                                                    "additionalProperties": {
+                                                        "type": "string"
+                                                    }
                                                 },
-                                                "body": { "type": "string" }
+                                                "body": {
+                                                    "type": "string"
+                                                }
                                             },
                                             "required": ["method", "url"]
                                         },
@@ -5476,7 +6085,10 @@
                                                         "type": "string",
                                                         "pattern": "^\\w+$"
                                                     },
-                                                    "path": { "type": "string", "minLength": 1 }
+                                                    "path": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    }
                                                 },
                                                 "required": ["name", "path"]
                                             }
@@ -5484,6 +6096,72 @@
                                     },
                                     "required": ["target"]
                                 }
+                            },
+                            "auth": {
+                                "oneOf": [
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "kind": {
+                                                "type": "string",
+                                                "enum": ["none"]
+                                            }
+                                        },
+                                        "required": ["kind"]
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "kind": {
+                                                "type": "string",
+                                                "enum": ["bearer"]
+                                            },
+                                            "token": {
+                                                "type": "string",
+                                                "minLength": 1
+                                            }
+                                        },
+                                        "required": ["kind", "token"]
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "kind": {
+                                                "type": "string",
+                                                "enum": ["basic"]
+                                            },
+                                            "username": {
+                                                "type": "string"
+                                            },
+                                            "password": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": ["kind", "username", "password"]
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "kind": {
+                                                "type": "string",
+                                                "enum": ["apiKey"]
+                                            },
+                                            "name": {
+                                                "type": "string",
+                                                "pattern": "^[\\w!#$%&'*+.^`|~-]+$"
+                                            },
+                                            "value": {
+                                                "type": "string"
+                                            },
+                                            "location": {
+                                                "type": "string",
+                                                "enum": ["header", "query"]
+                                            }
+                                        },
+                                        "required": ["kind", "name", "value", "location"]
+                                    }
+                                ],
+                                "description": "Auth applied to every step. A step header (or query parameter for an API key in the query) with the same name overrides it. Values may use {{variables}} extracted by steps; until they are extracted, steps run without auth"
                             }
                         },
                         "required": ["steps"],
@@ -5499,42 +6177,63 @@
                                 "target": {
                                     "method": "POST",
                                     "url": "http://testserver:8080/auth/login",
-                                    "headers": { "Content-Type": "application/json" },
+                                    "headers": {
+                                        "Content-Type": "application/json"
+                                    },
                                     "body": "{\"email\":\"demo@example.com\",\"password\":\"demo-password\"}"
                                 },
-                                "extract": [{ "name": "token", "path": "accessToken" }]
+                                "extract": [
+                                    {
+                                        "name": "token",
+                                        "path": "accessToken"
+                                    }
+                                ]
                             },
                             {
                                 "target": {
                                     "method": "POST",
                                     "url": "http://testserver:8080/tasks",
                                     "headers": {
-                                        "Content-Type": "application/json",
-                                        "Authorization": "Bearer {{token}}"
+                                        "Content-Type": "application/json"
                                     },
                                     "body": "{\"title\":\"task-{{$uuid}}\",\"status\":\"todo\"}"
                                 },
-                                "extract": [{ "name": "taskId", "path": "data.id" }]
+                                "extract": [
+                                    {
+                                        "name": "taskId",
+                                        "path": "data.id"
+                                    }
+                                ]
                             },
                             {
                                 "target": {
                                     "method": "GET",
-                                    "url": "http://testserver:8080/tasks/{{taskId}}",
-                                    "headers": { "Authorization": "Bearer {{token}}" }
+                                    "url": "http://testserver:8080/tasks/{{taskId}}"
                                 }
                             }
-                        ]
+                        ],
+                        "auth": {
+                            "kind": "bearer",
+                            "token": "{{token}}"
+                        }
                     }
                 }
             },
             "GlobalErrorResponse_Output": {
                 "type": "object",
                 "properties": {
-                    "success": { "type": "boolean", "default": false, "enum": [false] },
+                    "success": {
+                        "type": "boolean",
+                        "default": false,
+                        "enum": [false]
+                    },
                     "error": {
                         "type": "object",
                         "properties": {
-                            "code": { "type": "string", "description": "Business error code" },
+                            "code": {
+                                "type": "string",
+                                "description": "Business error code"
+                            },
                             "message": {
                                 "type": "string",
                                 "description": "Description for the user"
@@ -5556,7 +6255,10 @@
                                     "type": "string",
                                     "description": "Path to the field (e.g. \"user.email\")"
                                 },
-                                "message": { "type": "string", "description": "Error message" },
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error message"
+                                },
                                 "code": {
                                     "type": "string",
                                     "description": "Machine-readable code (e.g. \"too_small\")"
@@ -5595,9 +6297,18 @@
                                         "type": "string",
                                         "description": "Trace ID for logs"
                                     },
-                                    "path": { "type": "string", "description": "Endpoint URL" },
-                                    "method": { "type": "string", "description": "HTTP method" },
-                                    "ip": { "description": "Client IP", "type": "string" }
+                                    "path": {
+                                        "type": "string",
+                                        "description": "Endpoint URL"
+                                    },
+                                    "method": {
+                                        "type": "string",
+                                        "description": "HTTP method"
+                                    },
+                                    "ip": {
+                                        "description": "Client IP",
+                                        "type": "string"
+                                    }
                                 },
                                 "required": ["requestId", "path", "method"],
                                 "additionalProperties": false

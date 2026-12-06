@@ -41,6 +41,26 @@ import type { ErrorType } from '../../../fetcher';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, value]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -71,25 +91,11 @@ export const getTestRunsStartUrl = () => {
  */
 export const testRunsStart = async (startTestRunDto: StartTestRunDto, options?: Parameters<typeof orvalFetch>[1]): Promise<StartTestRunResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return orvalFetch<StartTestRunResponseDto>(getTestRunsStartUrl(),
+  return orvalFetch<StartTestRunResponseDto>(getTestRunsStartUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(startTestRunDto)
   }
 );}
@@ -133,6 +139,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type TestRunsStartMutationVariables = {data: StartTestRunDto}
 
     /**
+ * Validates the config, stores a PENDING run and enqueues the job. With an Idempotency-Key that the user already used for the same config, returns that run instead of starting a new one.
  * @summary Start a test run
  */
 export const useTestRunsStart = <TError = ErrorType<GlobalErrorResponseOutput>,
@@ -208,6 +215,10 @@ export type TestRunsListQueryResult = NonNullable<Awaited<ReturnType<typeof test
 export type TestRunsListQueryError = ErrorType<GlobalErrorResponseOutput>
 
 
+/**
+ * Returns the run history, newest first, with cursor pagination. Each item is a short row: status, timestamps and failure reason; single runs add the tested request, targetRps, durationSeconds and the response time p95Ms; scenario runs add stepsCount and okCount. Secret URL query parameter values are masked. Configs and results are never included: load them with GET /v1/test-runs/:id.
+ * @summary List test runs
+ */
 export function useTestRunsList<TData = Awaited<ReturnType<typeof testRunsList>>, TError = ErrorType<GlobalErrorResponseOutput>>(
  params: undefined |  TestRunsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof testRunsList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -218,6 +229,10 @@ export function useTestRunsList<TData = Awaited<ReturnType<typeof testRunsList>>
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the run history, newest first, with cursor pagination. Each item is a short row: status, timestamps and failure reason; single runs add the tested request, targetRps, durationSeconds and the response time p95Ms; scenario runs add stepsCount and okCount. Secret URL query parameter values are masked. Configs and results are never included: load them with GET /v1/test-runs/:id.
+ * @summary List test runs
+ */
 export function useTestRunsList<TData = Awaited<ReturnType<typeof testRunsList>>, TError = ErrorType<GlobalErrorResponseOutput>>(
  params?: TestRunsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof testRunsList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -228,14 +243,18 @@ export function useTestRunsList<TData = Awaited<ReturnType<typeof testRunsList>>
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the run history, newest first, with cursor pagination. Each item is a short row: status, timestamps and failure reason; single runs add the tested request, targetRps, durationSeconds and the response time p95Ms; scenario runs add stepsCount and okCount. Secret URL query parameter values are masked. Configs and results are never included: load them with GET /v1/test-runs/:id.
+ * @summary List test runs
+ */
 export function useTestRunsList<TData = Awaited<ReturnType<typeof testRunsList>>, TError = ErrorType<GlobalErrorResponseOutput>>(
  params?: TestRunsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof testRunsList>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * Returns the run history, newest first, with cursor pagination. Each item is a short row: status, timestamps and failure reason; single runs add the tested request, targetRps, durationSeconds and the response time p95Ms; scenario runs add stepsCount and okCount. Secret URL query parameter values are masked. Configs and results are never included: load them with GET /v1/test-runs/:id.
  * @summary List test runs
  */
-
 export function useTestRunsList<TData = Awaited<ReturnType<typeof testRunsList>>, TError = ErrorType<GlobalErrorResponseOutput>>(
  params?: TestRunsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof testRunsList>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
@@ -309,6 +328,10 @@ export type TestRunsGetQueryResult = NonNullable<Awaited<ReturnType<typeof testR
 export type TestRunsGetQueryError = ErrorType<GlobalErrorResponseOutput>
 
 
+/**
+ * Returns the run details: status, timestamps, failure reason, the stored config and the typed final result whose shape follows the run type. Secret header values and URL query parameter values are masked in the config and in the result URLs.
+ * @summary Get a test run
+ */
 export function useTestRunsGet<TData = Awaited<ReturnType<typeof testRunsGet>>, TError = ErrorType<GlobalErrorResponseOutput>>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof testRunsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -319,6 +342,10 @@ export function useTestRunsGet<TData = Awaited<ReturnType<typeof testRunsGet>>, 
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the run details: status, timestamps, failure reason, the stored config and the typed final result whose shape follows the run type. Secret header values and URL query parameter values are masked in the config and in the result URLs.
+ * @summary Get a test run
+ */
 export function useTestRunsGet<TData = Awaited<ReturnType<typeof testRunsGet>>, TError = ErrorType<GlobalErrorResponseOutput>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof testRunsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -329,14 +356,18 @@ export function useTestRunsGet<TData = Awaited<ReturnType<typeof testRunsGet>>, 
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the run details: status, timestamps, failure reason, the stored config and the typed final result whose shape follows the run type. Secret header values and URL query parameter values are masked in the config and in the result URLs.
+ * @summary Get a test run
+ */
 export function useTestRunsGet<TData = Awaited<ReturnType<typeof testRunsGet>>, TError = ErrorType<GlobalErrorResponseOutput>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof testRunsGet>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * Returns the run details: status, timestamps, failure reason, the stored config and the typed final result whose shape follows the run type. Secret header values and URL query parameter values are masked in the config and in the result URLs.
  * @summary Get a test run
  */
-
 export function useTestRunsGet<TData = Awaited<ReturnType<typeof testRunsGet>>, TError = ErrorType<GlobalErrorResponseOutput>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof testRunsGet>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
@@ -416,6 +447,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type TestRunsRerunMutationVariables = {id: string}
 
     /**
+ * Starts a new run with the stored config of the given run, whatever its status: stores a PENDING run and enqueues the job. With an Idempotency-Key that the user already used for the same config, returns that run instead of starting a new one.
  * @summary Re-run a test run
  */
 export const useTestRunsRerun = <TError = ErrorType<GlobalErrorResponseOutput>,
@@ -490,6 +522,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type TestRunsStopMutationVariables = {id: string}
 
     /**
+ * Requests a stop and returns the current status. The status becomes STOPPED once the worker reports the run as finished.
  * @summary Stop a test run
  */
 export const useTestRunsStop = <TError = ErrorType<GlobalErrorResponseOutput>,
@@ -558,6 +591,10 @@ export type TestRunsWatchQueryResult = NonNullable<Awaited<ReturnType<typeof tes
 export type TestRunsWatchQueryError = ErrorType<GlobalErrorResponseOutput>
 
 
+/**
+ * Server-sent events. 'status' carries { status, reason? }: the current status right after connecting, then every change. 'snapshot' carries the per-second metrics of the run. The stream closes when the run reaches a final status.
+ * @summary Stream live metrics of a test run
+ */
 export function useTestRunsWatch<TData = Awaited<ReturnType<typeof testRunsWatch>>, TError = ErrorType<GlobalErrorResponseOutput>>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof testRunsWatch>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -568,6 +605,10 @@ export function useTestRunsWatch<TData = Awaited<ReturnType<typeof testRunsWatch
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Server-sent events. 'status' carries { status, reason? }: the current status right after connecting, then every change. 'snapshot' carries the per-second metrics of the run. The stream closes when the run reaches a final status.
+ * @summary Stream live metrics of a test run
+ */
 export function useTestRunsWatch<TData = Awaited<ReturnType<typeof testRunsWatch>>, TError = ErrorType<GlobalErrorResponseOutput>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof testRunsWatch>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -578,14 +619,18 @@ export function useTestRunsWatch<TData = Awaited<ReturnType<typeof testRunsWatch
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Server-sent events. 'status' carries { status, reason? }: the current status right after connecting, then every change. 'snapshot' carries the per-second metrics of the run. The stream closes when the run reaches a final status.
+ * @summary Stream live metrics of a test run
+ */
 export function useTestRunsWatch<TData = Awaited<ReturnType<typeof testRunsWatch>>, TError = ErrorType<GlobalErrorResponseOutput>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof testRunsWatch>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * Server-sent events. 'status' carries { status, reason? }: the current status right after connecting, then every change. 'snapshot' carries the per-second metrics of the run. The stream closes when the run reaches a final status.
  * @summary Stream live metrics of a test run
  */
-
 export function useTestRunsWatch<TData = Awaited<ReturnType<typeof testRunsWatch>>, TError = ErrorType<GlobalErrorResponseOutput>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof testRunsWatch>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient

@@ -40,6 +40,24 @@ export type StartTestRunDto = {
   path: string;
 }[];
 })[];
+  /** Auth applied to every step. A step header (or query parameter for an API key in the query) with the same name overrides it. Values may use {{variables}} extracted by steps; until they are extracted, steps run without auth */
+  auth?: {
+  kind: 'none';
+} | {
+  kind: 'bearer';
+  /** @minLength 1 */
+  token: string;
+} | {
+  kind: 'basic';
+  username: string;
+  password: string;
+} | {
+  kind: 'apiKey';
+  /** @pattern ^[\w!#$%&'*+.^`|~-]+$ */
+  name: string;
+  value: string;
+  location: 'header' | 'query';
+};
 };
   /**
      * Saved scenario this run is started from. The run links to it while it exists; an id the user has no scenario with is ignored. The config is always taken from `config`, not from the saved scenario

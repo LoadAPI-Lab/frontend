@@ -104,6 +104,10 @@ export type OauthProvidersQueryResult = NonNullable<Awaited<ReturnType<typeof oa
 export type OauthProvidersQueryError = ErrorType<GlobalErrorResponseOutput>
 
 
+/**
+ * Returns the OAuth providers configured on the server. Public.
+ * @summary List OAuth providers
+ */
 export function useOauthProviders<TData = Awaited<ReturnType<typeof oauthProviders>>, TError = ErrorType<GlobalErrorResponseOutput>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthProviders>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -114,6 +118,10 @@ export function useOauthProviders<TData = Awaited<ReturnType<typeof oauthProvide
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the OAuth providers configured on the server. Public.
+ * @summary List OAuth providers
+ */
 export function useOauthProviders<TData = Awaited<ReturnType<typeof oauthProviders>>, TError = ErrorType<GlobalErrorResponseOutput>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthProviders>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -124,14 +132,18 @@ export function useOauthProviders<TData = Awaited<ReturnType<typeof oauthProvide
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the OAuth providers configured on the server. Public.
+ * @summary List OAuth providers
+ */
 export function useOauthProviders<TData = Awaited<ReturnType<typeof oauthProviders>>, TError = ErrorType<GlobalErrorResponseOutput>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthProviders>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * Returns the OAuth providers configured on the server. Public.
  * @summary List OAuth providers
  */
-
 export function useOauthProviders<TData = Awaited<ReturnType<typeof oauthProviders>>, TError = ErrorType<GlobalErrorResponseOutput>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthProviders>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
@@ -205,6 +217,10 @@ export type OauthStartQueryResult = NonNullable<Awaited<ReturnType<typeof oauthS
 export type OauthStartQueryError = ErrorType<void | GlobalErrorResponseOutput>
 
 
+/**
+ * Sets the oauth_state cookie and redirects to the provider's consent page. On any error redirects to FRONTEND_URL/oauth/callback?error=<code> instead of returning JSON. Public.
+ * @summary Start OAuth sign-in
+ */
 export function useOauthStart<TData = Awaited<ReturnType<typeof oauthStart>>, TError = ErrorType<void | GlobalErrorResponseOutput>>(
  provider: 'google' | 'github', options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthStart>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -215,6 +231,10 @@ export function useOauthStart<TData = Awaited<ReturnType<typeof oauthStart>>, TE
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Sets the oauth_state cookie and redirects to the provider's consent page. On any error redirects to FRONTEND_URL/oauth/callback?error=<code> instead of returning JSON. Public.
+ * @summary Start OAuth sign-in
+ */
 export function useOauthStart<TData = Awaited<ReturnType<typeof oauthStart>>, TError = ErrorType<void | GlobalErrorResponseOutput>>(
  provider: 'google' | 'github', options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthStart>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -225,14 +245,18 @@ export function useOauthStart<TData = Awaited<ReturnType<typeof oauthStart>>, TE
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Sets the oauth_state cookie and redirects to the provider's consent page. On any error redirects to FRONTEND_URL/oauth/callback?error=<code> instead of returning JSON. Public.
+ * @summary Start OAuth sign-in
+ */
 export function useOauthStart<TData = Awaited<ReturnType<typeof oauthStart>>, TError = ErrorType<void | GlobalErrorResponseOutput>>(
  provider: 'google' | 'github', options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthStart>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * Sets the oauth_state cookie and redirects to the provider's consent page. On any error redirects to FRONTEND_URL/oauth/callback?error=<code> instead of returning JSON. Public.
  * @summary Start OAuth sign-in
  */
-
 export function useOauthStart<TData = Awaited<ReturnType<typeof oauthStart>>, TError = ErrorType<void | GlobalErrorResponseOutput>>(
  provider: 'google' | 'github', options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthStart>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
@@ -306,6 +330,10 @@ export type OauthCallbackQueryResult = NonNullable<Awaited<ReturnType<typeof oau
 export type OauthCallbackQueryError = ErrorType<void | GlobalErrorResponseOutput>
 
 
+/**
+ * Called by the provider. Checks the state, signs the user in or registers them, sets the access_token and refresh_token cookies and redirects to FRONTEND_URL/oauth/callback. On any error redirects to FRONTEND_URL/oauth/callback?error=<code> instead of returning JSON. Public.
+ * @summary Finish OAuth sign-in
+ */
 export function useOauthCallback<TData = Awaited<ReturnType<typeof oauthCallback>>, TError = ErrorType<void | GlobalErrorResponseOutput>>(
  provider: 'google' | 'github', options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthCallback>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -316,6 +344,10 @@ export function useOauthCallback<TData = Awaited<ReturnType<typeof oauthCallback
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Called by the provider. Checks the state, signs the user in or registers them, sets the access_token and refresh_token cookies and redirects to FRONTEND_URL/oauth/callback. On any error redirects to FRONTEND_URL/oauth/callback?error=<code> instead of returning JSON. Public.
+ * @summary Finish OAuth sign-in
+ */
 export function useOauthCallback<TData = Awaited<ReturnType<typeof oauthCallback>>, TError = ErrorType<void | GlobalErrorResponseOutput>>(
  provider: 'google' | 'github', options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthCallback>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -326,14 +358,18 @@ export function useOauthCallback<TData = Awaited<ReturnType<typeof oauthCallback
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Called by the provider. Checks the state, signs the user in or registers them, sets the access_token and refresh_token cookies and redirects to FRONTEND_URL/oauth/callback. On any error redirects to FRONTEND_URL/oauth/callback?error=<code> instead of returning JSON. Public.
+ * @summary Finish OAuth sign-in
+ */
 export function useOauthCallback<TData = Awaited<ReturnType<typeof oauthCallback>>, TError = ErrorType<void | GlobalErrorResponseOutput>>(
  provider: 'google' | 'github', options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthCallback>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * Called by the provider. Checks the state, signs the user in or registers them, sets the access_token and refresh_token cookies and redirects to FRONTEND_URL/oauth/callback. On any error redirects to FRONTEND_URL/oauth/callback?error=<code> instead of returning JSON. Public.
  * @summary Finish OAuth sign-in
  */
-
 export function useOauthCallback<TData = Awaited<ReturnType<typeof oauthCallback>>, TError = ErrorType<void | GlobalErrorResponseOutput>>(
  provider: 'google' | 'github', options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthCallback>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient

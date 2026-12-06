@@ -73,11 +73,13 @@ export function VariablesCard({ variables, undefinedNames }: VariablesCardProps)
                     </tbody>
                 </table>
             )}
-            {variables.some((variable) => variable.usedBy.length === 0) ? (
+            {variables.some((variable) => variable.usedBy.length === 0 && !variable.usedByAuth) ? (
                 <p className="text-fg-muted text-base">
                     {t('scenarios.variables.unused', {
                         names: variables
-                            .filter((variable) => variable.usedBy.length === 0)
+                            .filter(
+                                (variable) => variable.usedBy.length === 0 && !variable.usedByAuth,
+                            )
                             .map((variable) => variable.name)
                             .join(', '),
                     })}

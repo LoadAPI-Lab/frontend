@@ -104,6 +104,10 @@ export type UsersMeQueryResult = NonNullable<Awaited<ReturnType<typeof usersMe>>
 export type UsersMeQueryError = ErrorType<GlobalErrorResponseOutput>
 
 
+/**
+ * Returns the profile of the signed-in user.
+ * @summary Get the current user
+ */
 export function useUsersMe<TData = Awaited<ReturnType<typeof usersMe>>, TError = ErrorType<GlobalErrorResponseOutput>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersMe>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -114,6 +118,10 @@ export function useUsersMe<TData = Awaited<ReturnType<typeof usersMe>>, TError =
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the profile of the signed-in user.
+ * @summary Get the current user
+ */
 export function useUsersMe<TData = Awaited<ReturnType<typeof usersMe>>, TError = ErrorType<GlobalErrorResponseOutput>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersMe>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -124,14 +132,18 @@ export function useUsersMe<TData = Awaited<ReturnType<typeof usersMe>>, TError =
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the profile of the signed-in user.
+ * @summary Get the current user
+ */
 export function useUsersMe<TData = Awaited<ReturnType<typeof usersMe>>, TError = ErrorType<GlobalErrorResponseOutput>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersMe>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * Returns the profile of the signed-in user.
  * @summary Get the current user
  */
-
 export function useUsersMe<TData = Awaited<ReturnType<typeof usersMe>>, TError = ErrorType<GlobalErrorResponseOutput>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersMe>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient

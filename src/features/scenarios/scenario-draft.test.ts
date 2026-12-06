@@ -6,7 +6,9 @@ import { taskLifecycleScenario } from '@/mocks/scenarios';
 import {
     draftFromScenario,
     duplicateStep,
+    hasContent,
     moveStep,
+    NO_AUTH,
     sameScenario,
     stepFromSeed,
     toConfig,
@@ -37,7 +39,7 @@ describe('scenario drafts', () => {
                 { id: 'x2', key: '', value: '' },
             ],
         };
-        expect(toConfig({ name: 'A', steps: [step] })).toEqual({
+        expect(toConfig({ name: 'A', steps: [step], auth: NO_AUTH })).toEqual({
             steps: [
                 {
                     target: {
@@ -89,5 +91,25 @@ describe('scenario drafts', () => {
         expect(copied).toHaveLength(5);
         expect(copied[2]?.url).toBe(steps[1]?.url);
         expect(copied[2]?.id).not.toBe(steps[1]?.id);
+    });
+
+    it('saves auth unless it is none, and notices an auth change', () => {
+        const draft = draftFromScenario(taskLifecycleScenario);
+        expect(draft.auth).toEqual(NO_AUTH);
+        expect(toConfig(draft)).not.toHaveProperty('auth');
+        const auth = { kind: 'bearer', token: '{{token}}' } as const;
+        expect(toConfig({ ...draft, auth }).auth).toEqual(auth);
+        expect(sameScenario({ ...draft, auth }, taskLifecycleScenario)).toBe(false);
+        const saved = {
+            ...taskLifecycleScenario,
+            config: { ...taskLifecycleScenario.config, auth },
+        };
+        expect(draftFromScenario(saved).auth).toEqual(auth);
+        expect(sameScenario(draftFromScenario(saved), saved)).toBe(true);
+    });
+
+    it('treats a new scenario with only auth as content', () => {
+        expect(hasContent({ name: '', steps: [], auth: NO_AUTH })).toBe(false);
+        expect(hasContent({ name: '', steps: [], auth: { kind: 'bearer', token: '' } })).toBe(true);
     });
 });

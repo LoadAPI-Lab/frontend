@@ -5,6 +5,7 @@
  * LoadAPI control plane
  * OpenAPI spec version: 0.1.0
  */
+import type { ReplaceScenarioDtoConfigAuth } from './replaceScenarioDtoConfigAuth';
 import type { ReplaceScenarioDtoConfigStepsItem } from './replaceScenarioDtoConfigStepsItem';
 
 /**
@@ -16,4 +17,6 @@ export type ReplaceScenarioDtoConfig = {
      * @maxItems 50
      */
   steps: ReplaceScenarioDtoConfigStepsItem[];
+  /** Auth applied to every step. A step header (or query parameter for an API key in the query) with the same name overrides it. Values may use {{variables}} extracted by steps; until they are extracted, steps run without auth */
+  auth?: ReplaceScenarioDtoConfigAuth;
 };

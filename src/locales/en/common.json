@@ -175,8 +175,8 @@
         },
         "blocked": {
             "noSteps": "Add a step to run the scenario.",
-            "problems_one": "Fix {{count}} problem in the steps to run or save.",
-            "problems_other": "Fix {{count}} problems in the steps to run or save.",
+            "problems_one": "Fix {{count}} problem to run or save.",
+            "problems_other": "Fix {{count}} problems to run or save.",
             "noName": "Name the scenario to save it."
         },
         "steps": {
@@ -258,6 +258,16 @@
             "step": "Step",
             "notExtracted": "used before any step extracts it",
             "unused": "Not used by later steps: {{names}}"
+        },
+        "auth": {
+            "title": "Auth",
+            "hint": "Added to every step. A step header or query parameter with the same name wins. A variable like {{example}} is used once a step extracts it; earlier steps go without auth.",
+            "issues": {
+                "authToken": "Enter a token, or switch auth to None.",
+                "authKeyName": "Give the API key a header or parameter name without spaces.",
+                "authVariable": "Uses {{name}}, but no step extracts it.",
+                "authGenerator": "{{token}} isn't a known placeholder. Use one of {{known}}."
+            }
         },
         "delete": {
             "title": "Delete {{name}}?",

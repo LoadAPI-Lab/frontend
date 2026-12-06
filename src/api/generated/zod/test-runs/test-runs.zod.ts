@@ -26,6 +26,8 @@ export const testRunsStartBodyTwoConfigStepsItemExtractItemNameRegExp = new RegE
 
 export const testRunsStartBodyTwoConfigStepsMax = 50;
 
+
+export const testRunsStartBodyTwoConfigAuthFourNameRegExp = new RegExp('^[\\w!#$%&\'*+.^`|~-]+$');
 export const testRunsStartBodyTwoScenarioIdRegExp = new RegExp('^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$');
 
 
@@ -56,7 +58,22 @@ export const TestRunsStartBody = zod.union([zod.object({
   "name": zod.string().regex(testRunsStartBodyTwoConfigStepsItemExtractItemNameRegExp),
   "path": zod.string().min(1)
 })).optional()
-})).min(1).max(testRunsStartBodyTwoConfigStepsMax)
+})).min(1).max(testRunsStartBodyTwoConfigStepsMax),
+  "auth": zod.union([zod.object({
+  "kind": zod.enum(['none'])
+}),zod.object({
+  "kind": zod.enum(['bearer']),
+  "token": zod.string().min(1)
+}),zod.object({
+  "kind": zod.enum(['basic']),
+  "username": zod.string(),
+  "password": zod.string()
+}),zod.object({
+  "kind": zod.enum(['apiKey']),
+  "name": zod.string().regex(testRunsStartBodyTwoConfigAuthFourNameRegExp),
+  "value": zod.string(),
+  "location": zod.enum(['header', 'query'])
+})]).optional().describe('Auth applied to every step. A step header (or query parameter for an API key in the query) with the same name overrides it. Values may use {{variables}} extracted by steps; until they are extracted, steps run without auth')
 }),
   "scenarioId": zod.uuid().regex(testRunsStartBodyTwoScenarioIdRegExp).optional().describe('Saved scenario this run is started from. The run links to it while it exists; an id the user has no scenario with is ignored. The config is always taken from `config`, not from the saved scenario')
 })])
@@ -227,8 +244,23 @@ export const TestRunsGetResponse = zod.object({
   "name": zod.string().describe('Variable name'),
   "path": zod.string().describe('Path in the response body')
 })).optional().describe('Variables extracted from the response')
-})).describe('Scenario steps in execution order')
-}).describe('Scenario test config')]).describe('Stored test config. Its shape follows `type`. Secret values are masked: secret header values become *** (Authorization keeps its scheme, e.g. "Bearer ***") and secret URL query parameter values become ***. Template placeholders such as {{accessToken}} are kept. Bodies are returned as stored'),
+})).describe('Scenario steps in execution order'),
+  "auth": zod.union([zod.object({
+  "kind": zod.enum(['none'])
+}),zod.object({
+  "kind": zod.enum(['bearer']),
+  "token": zod.string()
+}),zod.object({
+  "kind": zod.enum(['basic']),
+  "username": zod.string(),
+  "password": zod.string()
+}),zod.object({
+  "kind": zod.enum(['apiKey']),
+  "name": zod.string(),
+  "value": zod.string(),
+  "location": zod.enum(['header', 'query'])
+})]).optional().describe('Auth applied to every step. A step header (or query parameter for an API key in the query) with the same name overrides it. Values may use {{variables}} extracted by steps; until they are extracted, steps run without auth')
+}).describe('Scenario test config')]).describe('Stored test config. Its shape follows `type`. Secret values are masked: secret header values become *** (Authorization keeps its scheme, e.g. "Bearer ***") and secret URL query parameter values become ***. Scenario auth secrets (bearer token, basic password, API key value) become ***. Template placeholders such as {{accessToken}} are kept. Bodies are returned as stored'),
   "result": zod.union([zod.object({
   "durationMs": zod.number().describe('Sending duration in ms'),
   "targetRps": zod.int().min(testRunsGetResponseResultOneTargetRpsMin).max(testRunsGetResponseResultOneTargetRpsMax).describe('Target RPS after ramp-up'),

@@ -19,6 +19,8 @@ export const scenariosCreateBodyConfigStepsItemExtractItemNameRegExp = new RegEx
 export const scenariosCreateBodyConfigStepsMax = 50;
 
 
+export const scenariosCreateBodyConfigAuthFourNameRegExp = new RegExp('^[\\w!#$%&\'*+.^`|~-]+$');
+
 
 export const ScenariosCreateBody = zod.object({
   "name": zod.string().min(1).max(scenariosCreateBodyNameMax).describe('Display name of the scenario'),
@@ -34,7 +36,22 @@ export const ScenariosCreateBody = zod.object({
   "name": zod.string().regex(scenariosCreateBodyConfigStepsItemExtractItemNameRegExp),
   "path": zod.string().min(1)
 })).optional()
-})).min(1).max(scenariosCreateBodyConfigStepsMax)
+})).min(1).max(scenariosCreateBodyConfigStepsMax),
+  "auth": zod.union([zod.object({
+  "kind": zod.enum(['none'])
+}),zod.object({
+  "kind": zod.enum(['bearer']),
+  "token": zod.string().min(1)
+}),zod.object({
+  "kind": zod.enum(['basic']),
+  "username": zod.string(),
+  "password": zod.string()
+}),zod.object({
+  "kind": zod.enum(['apiKey']),
+  "name": zod.string().regex(scenariosCreateBodyConfigAuthFourNameRegExp),
+  "value": zod.string(),
+  "location": zod.enum(['header', 'query'])
+})]).optional().describe('Auth applied to every step. A step header (or query parameter for an API key in the query) with the same name overrides it. Values may use {{variables}} extracted by steps; until they are extracted, steps run without auth')
 }).describe('Scenario config, validated with the same rules as starting a scenario test run')
 })
 
@@ -64,7 +81,22 @@ export const ScenariosCreateResponse = zod.object({
   "name": zod.string().describe('Variable name'),
   "path": zod.string().describe('Path in the response body')
 })).optional().describe('Variables extracted from the response')
-})).describe('Scenario steps in execution order')
+})).describe('Scenario steps in execution order'),
+  "auth": zod.union([zod.object({
+  "kind": zod.enum(['none'])
+}),zod.object({
+  "kind": zod.enum(['bearer']),
+  "token": zod.string()
+}),zod.object({
+  "kind": zod.enum(['basic']),
+  "username": zod.string(),
+  "password": zod.string()
+}),zod.object({
+  "kind": zod.enum(['apiKey']),
+  "name": zod.string(),
+  "value": zod.string(),
+  "location": zod.enum(['header', 'query'])
+})]).optional().describe('Auth applied to every step. A step header (or query parameter for an API key in the query) with the same name overrides it. Values may use {{variables}} extracted by steps; until they are extracted, steps run without auth')
 }).describe('Stored scenario config, returned unmasked to its owner')
 })
 
@@ -126,7 +158,22 @@ export const ScenariosGetResponse = zod.object({
   "name": zod.string().describe('Variable name'),
   "path": zod.string().describe('Path in the response body')
 })).optional().describe('Variables extracted from the response')
-})).describe('Scenario steps in execution order')
+})).describe('Scenario steps in execution order'),
+  "auth": zod.union([zod.object({
+  "kind": zod.enum(['none'])
+}),zod.object({
+  "kind": zod.enum(['bearer']),
+  "token": zod.string()
+}),zod.object({
+  "kind": zod.enum(['basic']),
+  "username": zod.string(),
+  "password": zod.string()
+}),zod.object({
+  "kind": zod.enum(['apiKey']),
+  "name": zod.string(),
+  "value": zod.string(),
+  "location": zod.enum(['header', 'query'])
+})]).optional().describe('Auth applied to every step. A step header (or query parameter for an API key in the query) with the same name overrides it. Values may use {{variables}} extracted by steps; until they are extracted, steps run without auth')
 }).describe('Stored scenario config, returned unmasked to its owner')
 })
 
@@ -148,6 +195,8 @@ export const scenariosReplaceBodyConfigStepsItemExtractItemNameRegExp = new RegE
 export const scenariosReplaceBodyConfigStepsMax = 50;
 
 
+export const scenariosReplaceBodyConfigAuthFourNameRegExp = new RegExp('^[\\w!#$%&\'*+.^`|~-]+$');
+
 
 export const ScenariosReplaceBody = zod.object({
   "name": zod.string().min(1).max(scenariosReplaceBodyNameMax).describe('Display name of the scenario'),
@@ -163,7 +212,22 @@ export const ScenariosReplaceBody = zod.object({
   "name": zod.string().regex(scenariosReplaceBodyConfigStepsItemExtractItemNameRegExp),
   "path": zod.string().min(1)
 })).optional()
-})).min(1).max(scenariosReplaceBodyConfigStepsMax)
+})).min(1).max(scenariosReplaceBodyConfigStepsMax),
+  "auth": zod.union([zod.object({
+  "kind": zod.enum(['none'])
+}),zod.object({
+  "kind": zod.enum(['bearer']),
+  "token": zod.string().min(1)
+}),zod.object({
+  "kind": zod.enum(['basic']),
+  "username": zod.string(),
+  "password": zod.string()
+}),zod.object({
+  "kind": zod.enum(['apiKey']),
+  "name": zod.string().regex(scenariosReplaceBodyConfigAuthFourNameRegExp),
+  "value": zod.string(),
+  "location": zod.enum(['header', 'query'])
+})]).optional().describe('Auth applied to every step. A step header (or query parameter for an API key in the query) with the same name overrides it. Values may use {{variables}} extracted by steps; until they are extracted, steps run without auth')
 }).describe('Scenario config, validated with the same rules as starting a scenario test run')
 })
 
@@ -193,7 +257,22 @@ export const ScenariosReplaceResponse = zod.object({
   "name": zod.string().describe('Variable name'),
   "path": zod.string().describe('Path in the response body')
 })).optional().describe('Variables extracted from the response')
-})).describe('Scenario steps in execution order')
+})).describe('Scenario steps in execution order'),
+  "auth": zod.union([zod.object({
+  "kind": zod.enum(['none'])
+}),zod.object({
+  "kind": zod.enum(['bearer']),
+  "token": zod.string()
+}),zod.object({
+  "kind": zod.enum(['basic']),
+  "username": zod.string(),
+  "password": zod.string()
+}),zod.object({
+  "kind": zod.enum(['apiKey']),
+  "name": zod.string(),
+  "value": zod.string(),
+  "location": zod.enum(['header', 'query'])
+})]).optional().describe('Auth applied to every step. A step header (or query parameter for an API key in the query) with the same name overrides it. Values may use {{variables}} extracted by steps; until they are extracted, steps run without auth')
 }).describe('Stored scenario config, returned unmasked to its owner')
 })
 
