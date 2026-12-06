@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { type Dispatch, type SetStateAction, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
@@ -16,7 +16,7 @@ import type { RunPhase, StartBlock } from './use-test-run-controls';
 
 export interface TestConfigBarProps {
     config: TestConfig;
-    onConfigChange: (config: TestConfig) => void;
+    onConfigChange: Dispatch<SetStateAction<TestConfig>>;
     issues: ConfigIssues;
     block: StartBlock | null;
     phase: RunPhase;
@@ -127,7 +127,7 @@ export function TestConfigBar({
     const blockId = useId();
     const locked = phase !== 'idle';
     const setField = (field: ConfigField) => (value: number | null) =>
-        onConfigChange({ ...config, [field]: value });
+        onConfigChange((current) => ({ ...current, [field]: value }));
     const applyPreset = (preset: LoadPresetId) => onConfigChange({ ...LOAD_PRESETS[preset] });
     const { targetRps, durationSeconds, rampUpSeconds } = config;
     const estimate =
