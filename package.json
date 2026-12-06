@@ -4,11 +4,19 @@
     "private": true,
     "license": "MIT",
     "type": "module",
+    "sideEffects": [
+        "*.css",
+        "./src/main.tsx",
+        "./src/app/i18n.ts",
+        "./src/mocks/**"
+    ],
     "scripts": {
         "dev": "vite",
         "dev:mock": "vite --mode mock",
         "build": "tsc -b && vite build",
         "build:mock": "tsc -b && vite build --mode mock",
+        "build:analyze": "ANALYZE=1 vite build",
+        "size": "node scripts/check-bundle-size.mjs",
         "preview": "vite preview",
         "typecheck": "tsc -b",
         "lint": "oxlint",

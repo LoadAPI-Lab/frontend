@@ -5,6 +5,7 @@ import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
+import { visualizer } from 'rollup-plugin-visualizer';
 import { defineConfig } from 'vite';
 
 const apiTarget = process.env.API_PROXY_TARGET ?? 'http://localhost:3001';
@@ -19,6 +20,9 @@ export default defineConfig({
         babel({ presets: [reactCompilerPreset()] }),
         react(),
         tailwindcss(),
+        process.env.ANALYZE
+            ? visualizer({ filename: 'stats.html', gzipSize: true, open: true })
+            : null,
     ],
     resolve: {
         alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
@@ -69,6 +73,18 @@ export default defineConfig({
     },
     build: {
         assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
+        rolldownOptions: {
+            output: {
+                codeSplitting: {
+                    groups: [
+                        {
+                            name: 'vendor-react',
+                            test: /[\\/]node_modules[\\/](?:\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?(?:react|react-dom|scheduler|@tanstack[\\/](?:query-core|react-query|router-core|react-router|history|store|react-store))[\\/]/,
+                        },
+                    ],
+                },
+            },
+        },
     },
     preview: {
         port: 4173,
