@@ -41,6 +41,9 @@ jobs:
             - name: Type check
               run: pnpm typecheck
 
+            - name: React Compiler coverage
+              run: pnpm compiler:check
+
             - name: Unit and component tests
               run: pnpm test:c
 
